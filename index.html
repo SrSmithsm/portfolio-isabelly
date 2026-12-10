@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isabelly Nascimento · Arquitetura e Urbanismo</title>
+  <meta name="description" content="Portfólio de Isabelly da Silva Nascimento, estudante de Arquitetura e Urbanismo.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <a href="#inicio" class="logo">Isabelly<span>.</span></a>
+  <nav>
+    <a href="#projetos">Projetos</a>
+    <a href="#modelo">3D</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- CAPA -->
+  <section id="inicio" class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Arquitetura e Urbanismo · 5º período</p>
+      <h1>Isabelly<br><em>Nascimento</em></h1>
+      <p class="lead">Projetar soluções que facilitem o dia a dia das pessoas.</p>
+      <div class="hero-actions">
+        <a href="#projetos" class="btn btn-dark">Ver projetos</a>
+        <a href="#modelo" class="btn btn-line">Explorar em 3D</a>
+      </div>
+    </div>
+    <figure class="hero-img">
+      <img src="img/bera-capa.jpg" alt="Render do conjunto habitacional Bera Madeira" width="1401" height="811">
+      <figcaption>Bera Madeira · render no Twinmotion</figcaption>
+    </figure>
+  </section>
+
+  <!-- FAIXA DE PALETA -->
+  <div class="palette-strip" aria-hidden="true">
+    <span style="--c:var(--ochre)"></span><span style="--c:var(--cyan)"></span><span style="--c:var(--aqua)"></span><span style="--c:var(--mint)"></span><span style="--c:var(--astra)"></span>
+  </div>
+
+  <!-- PROJETOS -->
+  <section id="projetos" class="section">
+    <div class="section-head">
+      <p class="eyebrow">Projetos</p>
+      <h2>Três trabalhos, três escalas</h2>
+      <p class="muted">Do conjunto habitacional ao detalhe de um espelho de banheiro.</p>
+    </div>
+
+    <div class="cards">
+      <a class="card" href="#bera">
+        <img src="img/bera-render-4.jpg" alt="" loading="lazy">
+        <div><span class="tag">Habitação coletiva</span><h3>Bera Madeira</h3><p>Conjunto de habitação social com três blocos, lojas e áreas de convivência.</p></div>
+      </a>
+      <a class="card" href="#parque">
+        <img src="img/parque-render-masc.jpg" alt="" loading="lazy">
+        <div><span class="tag">Estágio · detalhamento</span><h3>Parque Circuito</h3><p>Detalhamento dos espelhos dos banheiros de um parque público.</p></div>
+      </a>
+      <a class="card" href="#casa">
+        <img src="img/casa-layout.jpg" alt="" loading="lazy">
+        <div><span class="tag">Residência unifamiliar</span><h3>Casa Gerações</h3><p>O primeiro projeto da faculdade: uma casa de dois pavimentos.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- BERA MADEIRA -->
+  <article id="bera" class="project">
+    <div class="project-head">
+      <span class="num">01</span>
+      <div>
+        <p class="eyebrow">Projeto acadêmico em grupo · Habitação de Interesse Social</p>
+        <h2>Bera Madeira</h2>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <div class="project-text">
+        <p>Um conjunto de habitação social pensado para dar <strong>tranquilidade, conforto e segurança</strong> a famílias de baixa renda, valorizando a Amazônia e o seu clima. A ideia é mostrar que funcionalidade e estética também são para quem mora em habitação social.</p>
+        <p>São três blocos com nomes amazônicos (<strong>Tucunaré, Açaí e Cupuaçu</strong>), com lojas no térreo, apartamentos de 2 e 3 quartos, unidades acessíveis, salão comunitário, lavanderia, espaço pet, academia ao ar livre, playground e campo.</p>
+        <ul class="facts">
+          <li><span>Implantação</span>Blocos orientados pelo norte para melhorar o conforto térmico e encurtar os trajetos do dia a dia.</li>
+          <li><span>Terreno</span>Rampas e áreas de convivência que acompanham os desníveis do terreno.</li>
+          <li><span>Estrutura</span>Metálica: execução rápida, grandes vãos e menos peso.</li>
+          <li><span>Cobertura</span>Telha metálica sanduíche. O policarbonato foi descartado porque deixaria a área como uma estufa.</li>
+          <li><span>Materiais</span>Cobogó de tijolo aparente, azulejos com padrões e cores que fogem do branco e cinza.</li>
+        </ul>
+        <a href="#modelo" class="btn btn-dark">Girar o modelo 3D</a>
+      </div>
+      <div class="gallery g-bera">
+        <button class="g-item wide"><img src="img/bera-render-1.jpg" alt="Playground e salão comunitário" loading="lazy"></button>
+        <button class="g-item"><img src="img/bera-render-2.jpg" alt="Academia ao ar livre" loading="lazy"></button>
+        <button class="g-item"><img src="img/bera-render-3.jpg" alt="Salão comunitário com pergolado" loading="lazy"></button>
+        <button class="g-item"><img src="img/bera-implantacao.jpg" alt="Implantação humanizada" loading="lazy"></button>
+        <button class="g-item"><img src="img/bera-materiais.jpg" alt="Paleta, estrutura e texturas" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/bera-layout.jpg" alt="Layout dos apartamentos e das lojas" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/bera-fachadas.jpg" alt="Fachadas dos blocos Tucunaré, Açaí e Cupuaçu" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/bera-corte.jpg" alt="Corte do conjunto" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/bera-solucoes.jpg" alt="Soluções arquitetônicas" loading="lazy"></button>
+      </div>
+    </div>
+  </article>
+
+  <!-- MODELO 3D -->
+  <section id="modelo" class="model-section">
+    <div class="model-head">
+      <div>
+        <p class="eyebrow">Explore</p>
+        <h2>Bera Madeira em 3D</h2>
+        <p class="muted">Arraste para girar, use a rolagem ou a pinça para aproximar e clique num bloco para ver os detalhes.</p>
+      </div>
+      <div class="model-controls">
+        <button data-view="perspectiva" class="chip active">Perspectiva</button>
+        <button data-view="topo" class="chip">Vista de cima</button>
+        <button data-view="rua" class="chip">Nível da rua</button>
+        <button id="spin" class="chip">Pausar giro</button>
+      </div>
+    </div>
+    <div class="model-stage" id="stage">
+      <div class="model-poster" id="poster">
+        <img src="img/bera-capa.jpg" alt="">
+        <span>Carregando modelo 3D…</span>
+      </div>
+      <div class="model-labels" id="labels"></div>
+      <div class="model-info" id="info" hidden>
+        <button class="close" aria-label="Fechar">×</button>
+        <h4></h4><p></p>
+      </div>
+    </div>
+    <p class="note">Volumetria simplificada, montada a partir das pranchas do projeto, para leitura do conjunto. Não é o modelo original.</p>
+  </section>
+
+  <!-- PARQUE CIRCUITO -->
+  <article id="parque" class="project alt">
+    <div class="project-head">
+      <span class="num">02</span>
+      <div>
+        <p class="eyebrow">Estágio · Desenhista · 2026</p>
+        <h2>Parque Circuito</h2>
+      </div>
+    </div>
+    <div class="project-body reverse">
+      <div class="project-text">
+        <p>No estágio, assinei como <strong>desenhista</strong> o detalhamento dos espelhos dos banheiros de um parque público: masculino, feminino, familiar e PcD, com plantas e vistas para a instalação, em escala 1:10.</p>
+        <p>Foi o meu primeiro detalhamento de verdade, e o trabalho de que mais gosto até agora.</p>
+        <ul class="facts">
+          <li><span>Peça</span>Espelho de 5 mm em perfil metálico preto fosco, com 70 cm (50 cm no banheiro familiar).</li>
+          <li><span>Fixação</span>Base chumbada na bancada de pedra e no teto, com travas para fixar o espelho.</li>
+          <li><span>Ambiente</span>Cobogó cerâmico, jardim vertical e cuba laranja sobre bancada escura.</li>
+          <li><span>Entrega</span>Medidas de instalação alinhadas ao eixo da bancada, e renders das vistas.</li>
+        </ul>
+      </div>
+      <div class="gallery g-parque">
+        <button class="g-item tall"><img src="img/parque-render-masc.jpg" alt="Render do banheiro masculino" loading="lazy"></button>
+        <button class="g-item tall"><img src="img/parque-render-pcd.jpg" alt="Render do banheiro PcD" loading="lazy"></button>
+        <button class="g-item"><img src="img/parque-render-planta.jpg" alt="Render em planta da bancada" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/parque-detalhe-masc.jpg" alt="Detalhamento do espelho: planta e vistas" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/parque-detalhe-pcd.jpg" alt="Detalhamento do espelho do banheiro PcD" loading="lazy"></button>
+      </div>
+    </div>
+  </article>
+
+  <!-- CASA GERAÇÕES -->
+  <article id="casa" class="project">
+    <div class="project-head">
+      <span class="num">03</span>
+      <div>
+        <p class="eyebrow">3º período · Projeto em grupo · Residência unifamiliar</p>
+        <h2>Casa Gerações</h2>
+      </div>
+    </div>
+    <div class="project-body">
+      <div class="project-text">
+        <p>O <strong>primeiro projeto da faculdade</strong>: uma residência de dois pavimentos num lote de esquina, com garagem, sala e jantar integrados, cozinha, suíte no térreo e quartos no andar de cima.</p>
+        <ul class="facts">
+          <li><span>Lote</span>Esquina com calçada verde e acessos separados para carro e pedestre.</li>
+          <li><span>Cobertura</span>Telha termoacústica com 5% de inclinação.</li>
+          <li><span>Entrega</span>Implantação em 1:100 e plantas de layout do térreo e do 1º andar em 1:50.</li>
+        </ul>
+      </div>
+      <div class="gallery g-casa">
+        <button class="g-item wide"><img src="img/casa-layout.jpg" alt="Plantas de layout do térreo e do 1º andar" loading="lazy"></button>
+        <button class="g-item wide"><img src="img/casa-implantacao.jpg" alt="Planta de implantação" loading="lazy"></button>
+      </div>
+    </div>
+  </article>
+
+  <!-- SOBRE -->
+  <section id="sobre" class="about">
+    <figure class="about-photo"><img src="img/isabelly.jpg" alt="Isabelly Nascimento" loading="lazy"></figure>
+    <div class="about-text">
+      <p class="eyebrow">Sobre</p>
+      <h2>Olá, eu sou a Isabelly</h2>
+      <p>Estudo Arquitetura e Urbanismo no Centro Universitário São Lucas, no 5º período.</p>
+      <p>Antes de escolher a arquitetura eu sonhava com moda. Pesquisando, descobri que o que eu gostava mesmo era de <strong>criar</strong>, e a arquitetura junta isso com algo que fica: projetos que continuam marcando a vida das pessoas por muito tempo.</p>
+      <blockquote>“Escolhi arquitetura pelo amor a projetar soluções que facilitem o dia a dia das pessoas.”</blockquote>
+      <ul class="skills">
+        <li>Projeto arquitetônico</li><li>Detalhamento</li><li>Layout de interiores</li><li>Renderização no Twinmotion</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section id="contato" class="contact">
+    <h2>Vamos conversar?</h2>
+    <p>Aberta a estágios e a projetos.</p>
+    <div class="hero-actions">
+      <!-- TODO: trocar pelos contatos reais -->
+      <a href="mailto:" class="btn btn-light">E-mail</a>
+      <a href="#" class="btn btn-line-light">Instagram</a>
+      <a href="#" class="btn btn-line-light">LinkedIn</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>© 2026 Isabelly da Silva Nascimento</span>
+  <span>Arquitetura e Urbanismo</span>
+</footer>
+
+<dialog id="lightbox">
+  <button class="close" aria-label="Fechar">×</button>
+  <img alt="">
+  <p></p>
+</dialog>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
