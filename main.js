@@ -15,7 +15,7 @@ lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.co
 const io = new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
 }, { threshold: .12 });
-document.querySelectorAll('.card, .project-head, .project-text, .gallery, .about-photo, .about-text, .section-head')
+document.querySelectorAll('.card, .project-head, .project-text, .gallery, .about-text, .about blockquote, .section-head')
   .forEach(el => { el.classList.add('reveal'); io.observe(el); });
 
 // O 3D só é baixado quando a pessoa chega perto da seção

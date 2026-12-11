@@ -87,7 +87,6 @@ export function initScene(stage) {
   fl.rotation.x = -Math.PI / 2; fl.position.set(-31, .06, 20); scene.add(fl);
   const mid = new THREE.Mesh(new THREE.PlaneGeometry(.15, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   mid.rotation.x = -Math.PI / 2; mid.position.set(-31, .06, 20); scene.add(mid);
-  field.userData.pick = 'Campo';
 
   // carros no estacionamento
   const carGeo = new THREE.BoxGeometry(2, 1.3, 4.2);
@@ -102,9 +101,43 @@ export function initScene(stage) {
   cars.count = ci; cars.castShadow = true; scene.add(cars);
 
   // ---------- blocos ----------
-  const pickables = [];
   const blocks = [];
   const H = 2.75, FLOORS = 4;
+
+  // ---------- seleção: casca colorida em volta do objeto (sem pós-processamento) ----------
+  const selMat = new THREE.MeshBasicMaterial({ color: C.ochre, side: THREE.BackSide });
+  const hovMat = new THREE.MeshBasicMaterial({ color: 0x3A666B, side: THREE.BackSide });
+  const GREY = new THREE.Color(0xB9B2A8);
+  const entries = new Map();   // nome -> { group, shells, mats, targetY, label }
+  const pickTargets = [];      // malhas que respondem ao clique
+  const noRay = () => {};
+
+  function addShells(group, thickness = .35) {
+    const shells = [];
+    group.children.slice().forEach(m => {
+      if (!m.isMesh || m.isInstancedMesh) return;
+      const g = m.geometry; g.computeBoundingBox();
+      const s = g.boundingBox.getSize(new THREE.Vector3());
+      if (Math.max(s.x, s.y, s.z) < 1.5) return; // peças pequenas não precisam de casca
+      const shell = new THREE.Mesh(g, selMat);
+      shell.position.copy(m.position); shell.rotation.copy(m.rotation);
+      shell.scale.set(1 + 2 * thickness / Math.max(s.x, .2), 1 + 2 * thickness / Math.max(s.y, .2), 1 + 2 * thickness / Math.max(s.z, .2));
+      shell.visible = false; shell.raycast = noRay; shell.renderOrder = -1;
+      group.add(shell); shells.push(shell);
+    });
+    return shells;
+  }
+
+  function register(name, group, single = null) {
+    const root = group || single;
+    const mats = new Map();
+    root.traverse(o => {
+      if (!o.isMesh || o.raycast === noRay) return;
+      o.userData.pick = name; pickTargets.push(o);
+      if (o.material && o.material.color && !mats.has(o.material)) mats.set(o.material, o.material.color.clone());
+    });
+    entries.set(name, { group, shells: group ? addShells(group) : [], mats, targetY: 0, label: null, single });
+  }
 
   function makeBlock(name, roofColor, x, z, len = 38, dep = 11) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.name = name;
@@ -162,8 +195,8 @@ export function initScene(stage) {
     const roof = new THREE.Mesh(roofG, roofM); roof.position.set(0, FLOORS * H + 1.25, 0); g.add(roof);
 
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.pick = name; } });
-    g.userData = { name, body: wall, top: FLOORS * H + 3.2 };
-    scene.add(g); blocks.push(g); pickables.push(g);
+    g.userData = { name, top: FLOORS * H + 3.2 };
+    scene.add(g); blocks.push(g); register(name, g);
     return g;
   }
 
@@ -191,8 +224,10 @@ export function initScene(stage) {
   salao.add(slats);
   for (const px of [-7, 7]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.25, 3, .25), mat(C.wood)); p.position.set(px, 1.5, -8); salao.add(p); }
   salao.rotation.y = Math.PI;
-  salao.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.pick = 'Salão comunitário'; } });
+  salao.traverse(o => { if (o.isMesh) o.castShadow = true; });
   scene.add(salao);
+  register('Salão comunitário', salao);
+  register('Campo', null, field);
 
   const lav = new THREE.Mesh(new THREE.BoxGeometry(8, 3.2, 6), mat(C.wall));
   lav.position.set(-3, 1.6, -22); lav.castShadow = true; scene.add(lav);
@@ -227,47 +262,92 @@ export function initScene(stage) {
   const labels = blocks.map(b => {
     const el = document.createElement('button');
     el.className = 'label'; el.textContent = b.name.replace('Bloco ', '');
-    el.addEventListener('click', () => showInfo(b.name));
+    el.setAttribute('aria-pressed', 'false');
+    el.addEventListener('click', () => select(selected === b.name ? null : b.name));
+    el.addEventListener('mouseenter', () => setHover(b.name));
+    el.addEventListener('mouseleave', () => setHover(null));
     labelsEl.append(el);
-    return { el, anchor: new THREE.Vector3(b.position.x, b.userData.top, b.position.z) };
+    entries.get(b.name).label = el;
+    return { el, group: b, anchor: new THREE.Vector3() };
   });
   const tmp = new THREE.Vector3();
   function placeLabels() {
     const w = stage.clientWidth, h = stage.clientHeight;
     for (const l of labels) {
+      l.anchor.set(l.group.position.x, l.group.position.y + l.group.userData.top, l.group.position.z);
       tmp.copy(l.anchor).project(camera);
-      const vis = tmp.z < 1;
-      l.el.style.display = vis ? '' : 'none';
+      l.el.style.display = tmp.z < 1 ? '' : 'none';
       l.el.style.left = ((tmp.x + 1) / 2 * w) + 'px';
       l.el.style.top = ((1 - tmp.y) / 2 * h - 14) + 'px';
     }
   }
 
-  // ---------- clique e destaque ----------
-  let selected = null;
-  function highlight(name) {
-    for (const b of blocks) b.userData.body.emissive.setHex(b.name === name ? 0x3a2a10 : 0x000000);
+  // ---------- estados: hover (leve) e selecionado (forte) ----------
+  let selected = null, hovered = null;
+  const hint = document.getElementById('hint');
+  function applyState() {
+    for (const [name, e] of entries) {
+      const isSel = name === selected, isHov = name === hovered && !isSel;
+      e.shells.forEach(s => { s.visible = isSel || isHov; s.material = isSel ? selMat : hovMat; });
+      e.targetY = isSel && e.group ? 1.4 : 0;
+      const dim = selected && !isSel;
+      for (const [m, base] of e.mats) m.color.copy(base).lerp(GREY, dim ? .55 : 0);
+      if (e.single && isSel) e.single.material.color.copy(e.mats.get(e.single.material)).offsetHSL(0, .05, .08);
+      if (e.label) {
+        e.label.classList.toggle('selected', isSel);
+        e.label.classList.toggle('hover', isHov);
+        e.label.classList.toggle('dim', !!dim);
+        e.label.setAttribute('aria-pressed', String(isSel));
+      }
+    }
+    renderer.shadowMap.needsUpdate = true;
   }
-  function showInfo(name) {
-    selected = name; highlight(name);
-    info.querySelector('h4').textContent = name;
-    info.querySelector('p').textContent = INFO[name] || '';
-    info.hidden = false;
-    controls.autoRotate = false; spinBtn.textContent = 'Girar';
+  function setHover(name) {
+    if (name === hovered) return;
+    hovered = name;
+    renderer.domElement.classList.toggle('hovering', !!name);
+    applyState();
   }
-  info.querySelector('.close').addEventListener('click', () => { info.hidden = true; selected = null; highlight(null); });
+  function select(name) {
+    selected = name;
+    if (name) {
+      info.querySelector('h4').textContent = name;
+      info.querySelector('p').textContent = INFO[name] || '';
+      info.hidden = false;
+      hint.classList.add('hide');
+      controls.autoRotate = false; spinBtn.textContent = 'Girar';
+      // centraliza a câmera no objeto escolhido, mantendo o ângulo atual
+      const e = entries.get(name), obj = e.group || e.single;
+      const to = new THREE.Vector3(obj.position.x, 4, obj.position.z);
+      const delta = to.clone().sub(controls.target);
+      tween = { t: 0, fromP: camera.position.clone(), toP: camera.position.clone().add(delta),
+                fromT: controls.target.clone(), toT: to };
+    } else info.hidden = true;
+    applyState();
+  }
+  info.querySelector('.close').addEventListener('click', () => select(null));
 
   const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
-  let downAt = null;
-  renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointerup', e => {
-    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  function pick(e) {
     const r = renderer.domElement.getBoundingClientRect();
     ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ptr, camera);
-    const hit = ray.intersectObjects(scene.children, true).find(h => h.object.userData.pick);
-    if (hit) showInfo(hit.object.userData.pick);
+    const hit = ray.intersectObjects(pickTargets, false)[0];
+    return hit ? hit.object.userData.pick : null;
+  }
+  let downAt = null, moveQueued = null;
+  renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    const name = pick(e);
+    select(name && name === selected ? null : name); // clicar no vazio ou no mesmo objeto desmarca
   });
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    if (!moveQueued) requestAnimationFrame(() => { setHover(pick(moveQueued)); moveQueued = null; });
+    moveQueued = e;
+  });
+  renderer.domElement.addEventListener('pointerleave', () => setHover(null));
 
   // ---------- vistas e giro ----------
   const VIEWS = {
@@ -292,7 +372,9 @@ export function initScene(stage) {
   // ---------- loop: só desenha quando a seção está na tela ----------
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.fov = camera.aspect < 1 ? 52 : 35; // tela estreita: lente mais aberta para caber o conjunto
+    camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(stage); resize();
 
@@ -305,6 +387,11 @@ export function initScene(stage) {
       camera.position.lerpVectors(tween.fromP, tween.toP, k);
       controls.target.lerpVectors(tween.fromT, tween.toT, k);
       if (tween.t === 1) tween = null;
+    }
+    for (const e of entries.values()) {
+      if (!e.group) continue;
+      const dy = e.targetY - e.group.position.y;
+      if (Math.abs(dy) > .001) { e.group.position.y += dy * Math.min(1, dt * 8); renderer.shadowMap.needsUpdate = true; }
     }
     controls.update(dt);
     renderer.render(scene, camera);
