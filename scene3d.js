@@ -3,9 +3,9 @@
 // Tudo é geometria gerada no código (sem arquivo de modelo), para o site continuar leve.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { plant } from './verde.js?v=43';
-import { parkCars } from './carros.js?v=43';
-import { createPeople } from './gente.js?v=43';
+import { plant } from './verde.js?v=46';
+import { parkCars } from './carros.js?v=46';
+import { createPeople } from './gente.js?v=46';
 
 // Posições em pixels da implantação técnica; 1 px = 0,0913 m. Origem no meio da base, norte para cima (-z).
 const K = .0913, OX = 820, OZ = 780;
@@ -627,7 +627,7 @@ export function initScene(stage) {
   let downAt = null, grabbed = false, moveQueued = null;
   renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; grabbed = false; });
   renderer.domElement.addEventListener('pointerup', e => {
-    if (intro || !downAt || grabbed || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    if (intro || fly || !downAt || grabbed || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
     const name = pick(e); select(name && name !== selected ? name : null);   // clicar no vazio desmarca
   });
   renderer.domElement.addEventListener('pointermove', e => {
@@ -695,18 +695,18 @@ export function initScene(stage) {
   stage.addEventListener('wheel', e => {
     if (e.ctrlKey || e.metaKey) { if (fly) { e.preventDefault(); e.stopPropagation(); fly.push = clamp(fly.push - e.deltaY * .01, -3, 3); } return; }
     e.stopPropagation();
-    if (!open || intro) return;
+    if (!open || intro || aim) return;
     wheelTip.classList.add('show'); clearTimeout(tipTimer); tipTimer = setTimeout(() => wheelTip.classList.remove('show'), 1400);
   }, { capture: true, passive: false });
 
   // ---------- andar pela maquete: W A S D ou setas, Q e E, Shift; arrastar olha em volta ----------
   // As letras valem com o foco em qualquer parte desta seção; as setas, só com a maquete em foco, para não travar a rolagem.
-  const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyQ: 'q', KeyE: 'e', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd', Space: 'run' };
+  const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyQ: 'q', KeyE: 'e', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd', ShiftLeft: 'run', ShiftRight: 'run' };
   const section = document.getElementById('modelo'), held = new Set(), canvas = renderer.domElement;
   const caps = [...section.querySelectorAll('kbd[data-k]')];
   let fly = null, aim = false, soft = false;                                // aim: mouse travado; soft: o navegador recusou a trava
   const isDown = k => { for (const c of held) if (KEYS[c] === k) return 1; return 0; };
-  const light = () => caps.forEach(c => c.classList.toggle('on', c.dataset.k === 'shift' ? aim : !!isDown(c.dataset.k)));
+  const light = () => caps.forEach(c => c.classList.toggle('on', !!isDown(c.dataset.k)));
   const letGo = () => { held.clear(); light(); };
   const SOLID = [...BLOCKS.map(b => [px(b.x0) - 1.6, px(b.x1) + 1.6, pz(b.y0) - 1.6, pz(b.y1) + 1.6, b.floor - 64 + 16]),
     [px(726) - 5, px(726) + 5, pz(521) - 6.2, pz(521) + 6.2, 6], [px(645) - 6, px(645) + 6, pz(1038) - 8.8, pz(1038) + 8.8, 6]];
@@ -722,7 +722,7 @@ export function initScene(stage) {
   }
   function leaveFly() {
     setAim(false); if (!fly) return;
-    fly = null; look = null; letGo(); controls.enabled = true; camera.near = 1.5; camera.updateProjectionMatrix();
+    fly = null; look = null; stage.classList.remove('loose'); letGo(); controls.enabled = true; camera.near = 1.5; camera.updateProjectionMatrix();
   }
   function flyStep(dt) {
     const p = camera.position, h = p.y - G(p.x / K + OX, p.z / K + OZ), ease = 1 - Math.exp(-dt * 9), f = heading();
@@ -742,8 +742,9 @@ export function initScene(stage) {
   }
   section.addEventListener('keydown', e => {
     if (!open || !visible || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (!KEYS[e.code] || (/^(Arrow|Space)/.test(e.code) && document.activeElement !== canvas)) return;
-    e.preventDefault(); held.add(e.code); light(); if (e.code !== 'Space') startFly();
+    if (!KEYS[e.code] || (e.code.startsWith('Arrow') && document.activeElement !== canvas)) return;
+    held.add(e.code); light(); if (KEYS[e.code] === 'run') return;
+    e.preventDefault(); if (!fly) { startFly(); setAim(true); }              // começou a andar: o mouse trava e passa a virar a câmera sem arrastar
   });
   addEventListener('keyup', e => { held.delete(e.code); light(); });
   addEventListener('blur', letGo); section.addEventListener('focusout', e => { if (!section.contains(e.relatedTarget)) letGo(); });
@@ -786,8 +787,8 @@ export function initScene(stage) {
     else { freed = performance.now(); if (aim && !soft) setAim(false); }                                                          // Esc ou troca de janela
   });
 
-  // ---------- mouse travado, como o Shift Lock dos jogos: Shift (ou o botão) liga, Shift ou Esc solta ----------
-  const lockBtn = document.getElementById('lock'); let freed = -1e4, soloShift = false;
+  // ---------- mouse travado ao andar: fica preso no meio e vira a câmera sem arrastar; Esc solta, um clique volta a travar ----------
+  const lockTip = document.getElementById('lock-tip'); let freed = -1e4;
   function askLock() {
     const fail = () => {
       if (!aim || isLocked()) return;
@@ -800,21 +801,16 @@ export function initScene(stage) {
   function setAim(on) {
     if (on === aim || (on && (!open || section.classList.contains('touch')))) return;
     aim = on; soft = false; look = edge = null; holding = false;
-    stage.classList.toggle('aiming', on); stage.classList.remove('soft'); lockBtn.setAttribute('aria-pressed', String(on)); lockBtn.firstElementChild.textContent = on ? 'Soltar o mouse' : 'Travar o mouse';
+    stage.classList.toggle('aiming', on); stage.classList.remove('soft'); stage.classList.toggle('loose', !on && !!fly); lockTip.textContent = on ? 'Mova o mouse para olhar · Esc solta' : 'Clique para olhar com o mouse';
     if (on) { if (selected) select(null); endIntro(); tween = null; setSpin(false); mark(null); setHover(null); hint.classList.add('hide'); canvas.focus({ preventScroll: true }); askLock(); } else if (isLocked()) document.exitPointerLock();
     light();
   }
-  lockBtn.addEventListener('click', () => setAim(!aim));
   addEventListener('keydown', e => {
-    soloShift = e.key === 'Shift' && (soloShift || !e.repeat);
     if (e.key === 'Escape' && aim) { setAim(false); e.stopImmediatePropagation(); }
-    else if (aim && soft && !e.repeat) askLock();                          // o Shift sozinho não autoriza a trava no Chrome; a primeira tecla de andar, sim
+    else if (aim && soft && !e.repeat) askLock();                          // a reserva tenta de novo a trava de verdade a cada tecla
   }, { capture: true });
-  addEventListener('keyup', e => {                                         // só o Shift sozinho conta, para não atrapalhar Shift + Tab
-    if (e.key !== 'Shift' || !soloShift || !open || !visible) return; soloShift = false;
-    const r = stage.getBoundingClientRect(); if (aim || (r.top < innerHeight * .6 && r.bottom > innerHeight * .4)) setAim(!aim);
-  });
-  addEventListener('pointerdown', () => { soloShift = false; if (aim && soft) askLock(); }, { capture: true });
+  addEventListener('pointerdown', () => { if (aim && soft) askLock(); }, { capture: true });
+  canvas.addEventListener('click', () => { if (fly && !aim && !grabbed) setAim(true); });   // depois do Esc, um clique volta a travar
   addEventListener('blur', () => setAim(false));
   addEventListener('pointermove', e => {
     if (!aim || e.pointerType !== 'mouse') return;

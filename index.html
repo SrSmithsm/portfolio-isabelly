@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Federo&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=43">
+  <link rel="stylesheet" href="style.css?v=46">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -173,10 +173,9 @@
         <p class="model-status" id="status" role="status">Carregando a maquete…</p>
         <img class="model-plan" id="plan" src="img/bera-implantacao.jpg" alt="" loading="lazy" width="1101" height="840">
         <div class="model-labels" id="labels"></div>
-        <p class="model-hint" id="hint"><span class="for-keys">W A S D para andar · Shift trava o mouse</span><span class="for-touch">Arraste para o lado para girar</span></p>
-        <button type="button" class="lock-btn" id="lock" aria-pressed="false"><span>Travar o mouse</span><kbd>Shift</kbd></button>
+        <p class="model-hint" id="hint"><span class="for-keys">Clique e use W A S D para andar</span><span class="for-touch">Arraste para o lado para girar</span></p>
         <i class="aim-dot" aria-hidden="true"></i>
-        <p class="lock-tip" aria-hidden="true">Mova o mouse para olhar · Shift ou Esc solta</p>
+        <p class="lock-tip" id="lock-tip" aria-hidden="true">Mova o mouse para olhar · Esc solta</p>
         <p class="wheel-tip" id="wheel-tip" aria-hidden="true">Para se aproximar, use W ou Ctrl + roda</p>
         <div class="model-info" id="info" hidden aria-live="polite">
           <button class="close" aria-label="Fechar e desmarcar">×</button>
@@ -189,10 +188,9 @@
       <p class="guide-title">Como passear</p>
       <ul class="for-keys">
         <li><span class="keys wasd" aria-hidden="true"><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></span><span><b>Andar</b><small><span class="sr">Teclas W, A, S e D, </span>ou as setas</small></span></li>
-        <li><span class="keys" aria-hidden="true"><kbd data-k="shift" class="wide">Shift</kbd></span><span><b>Travar o mouse</b><small><span class="sr">Tecla Shift: </span>liga e desliga</small></span></li>
-        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><rect x="14" y="4" width="20" height="32" rx="10"/><path class="fill" d="M24 4a10 10 0 0 0-10 10v3h10z"/><path d="M14 17h20M24 4v13M8 15l-5 5 5 5M40 15l5 5-5 5"/></svg><span><b>Olhar em volta</b><small>mova ou arraste o mouse</small></span></li>
+        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><rect x="14" y="4" width="20" height="32" rx="10"/><path class="fill" d="M24 4a10 10 0 0 0-10 10v3h10z"/><path d="M14 17h20M24 4v13M8 15l-5 5 5 5M40 15l5 5-5 5"/></svg><span><b>Olhar em volta</b><small>andando, é só mover o mouse; Esc solta</small></span></li>
         <li><span class="keys" aria-hidden="true"><kbd data-k="q">Q</kbd><kbd data-k="e">E</kbd></span><span><b>Descer e subir</b><small><span class="sr">Teclas Q e E: </span>Q desce, E sobe</small></span></li>
-        <li><span class="keys" aria-hidden="true"><kbd data-k="run" class="wide">Espaço</kbd></span><span><b>Ir mais rápido</b><small><span class="sr">Barra de espaço, </span>segure ao andar</small></span></li>
+        <li><span class="keys" aria-hidden="true"><kbd data-k="run" class="wide">Shift</kbd></span><span><b>Ir mais rápido</b><small><span class="sr">Tecla Shift, </span>segure ao andar</small></span></li>
         <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><path d="M18 8l16 13-8 1 5 9-4 2-5-9-5 6z"/></svg><span><b>Conhecer um bloco</b><small>clique nele</small></span></li>
       </ul>
       <ul class="for-touch">
@@ -292,6 +290,6 @@
   <p></p>
 </dialog>
 
-<script type="module" src="main.js?v=43"></script>
+<script type="module" src="main.js?v=46"></script>
 </body>
 </html>

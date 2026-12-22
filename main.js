@@ -32,7 +32,7 @@ async function setMode(mode) {
   document.querySelectorAll('[data-mode][aria-pressed]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   if (mode === 'image') { scene3d?.closeModel(); section.classList.remove('is-open'); return; }
   try {
-    loading ??= import('./scene3d.js?v=43').then(m => m.initScene(stage));
+    loading ??= import('./scene3d.js?v=46').then(m => m.initScene(stage));
     scene3d = await loading;
     if (viewer.dataset.mode === 'image') return; // mudou de ideia enquanto carregava
     section.classList.add('is-open');
