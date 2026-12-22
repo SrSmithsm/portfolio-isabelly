@@ -3,8 +3,8 @@
 // Tudo é geometria gerada no código (sem arquivo de modelo), para o site continuar leve.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { plant } from './verde.js?v=33';
-import { createPeople } from './gente.js?v=33';
+import { plant } from './verde.js?v=35';
+import { createPeople } from './gente.js?v=35';
 
 // Posições em pixels da implantação técnica; 1 px = 0,0913 m. Origem no meio da base, norte para cima (-z).
 const K = .0913, OX = 820, OZ = 780;
@@ -607,10 +607,10 @@ export function initScene(stage) {
     ray.setFromCamera(ptr, camera);
     return ray.intersectObjects(pickTargets, false)[0]?.object.userData.pick ?? null;
   }
-  let downAt = null, moveQueued = null;
-  renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+  let downAt = null, grabbed = false, moveQueued = null;
+  renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; grabbed = false; });
   renderer.domElement.addEventListener('pointerup', e => {
-    if (intro || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    if (intro || !downAt || grabbed || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
     const name = pick(e); select(name && name !== selected ? name : null);   // clicar no vazio desmarca
   });
   renderer.domElement.addEventListener('pointermove', e => {
@@ -739,10 +739,27 @@ export function initScene(stage) {
   }, { capture: true });
   canvas.addEventListener('pointermove', e => {
     if (!fly || !(e.buttons & 1)) return;
-    look ??= [e.clientX, e.clientY]; const k = THREE.MathUtils.degToRad(camera.fov) / stage.clientHeight * 1.25;
-    fly.yaw -= (e.clientX - look[0]) * k; fly.pitch = clamp(fly.pitch - (e.clientY - look[1]) * k, -1.5, .7); look = [e.clientX, e.clientY];
+    look ??= [e.clientX, e.clientY]; const k = THREE.MathUtils.degToRad(camera.fov) / stage.clientHeight * 1.25, [dx, dy] = isLocked() ? step(e) : [e.clientX - look[0], e.clientY - look[1]];
+    fly.yaw -= dx * k; fly.pitch = clamp(fly.pitch - dy * k, -1.5, .7); look = [e.clientX, e.clientY];
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { look = null; });
+
+  // segurar e arrastar com o mouse trava o ponteiro no lugar, para girar sem bater na borda da tela; soltar devolve
+  let holding = false;
+  const isLocked = () => document.pointerLockElement === canvas, step = e => [clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200)];
+  const unlock = () => { holding = false; if (isLocked()) document.exitPointerLock(); };
+  canvas.addEventListener('pointerdown', e => { holding = e.pointerType === 'mouse' && e.button === 0 && !intro && (!!fly || !(e.ctrlKey || e.metaKey || e.shiftKey)); });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (!(e.buttons & 1)) return unlock();
+    if (isLocked()) {
+      if (!fly && controls.enabled) { const k = 2 * Math.PI * controls.rotateSpeed / canvas.clientHeight, [dx, dy] = step(e); controls._rotateLeft(dx * k); controls._rotateUp(dy * k); }   // travado, clientX não muda: o OrbitControls não gira sozinho
+    } else if (holding && !grabbed && canvas.requestPointerLock && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) {
+      grabbed = true; try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* sem a trava, o arrasto comum continua */ }
+    }
+  });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, unlock);
+  document.addEventListener('pointerlockchange', () => { if (isLocked() && !holding) document.exitPointerLock(); });   // soltou antes de a trava chegar
 
   // ---------- loop: só desenha com a maquete aberta e na tela ----------
   let lastFit = 0;
