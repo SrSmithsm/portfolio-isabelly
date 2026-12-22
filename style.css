@@ -229,7 +229,7 @@ blockquote{font-family:var(--serif);font-size:clamp(1.4rem,2.4vw,1.95rem);line-h
 .viewer[data-mode=both]{grid-template-columns:1fr 1fr}
 .viewer[data-mode=image] .model-stage,.viewer[data-mode=model] .pane-image{display:none}
 .pane{position:relative;overflow:hidden;border-radius:6px;min-width:0;min-height:0}
-.pane::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;border:1px solid transparent;border-image:url(img/nv/moldura-clara.svg?v=5) 150/84px stretch}
+.vine{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
 .pane-image{padding:20px;background:#2B1B11}
 .pane-image>img{width:100%;height:100%;object-fit:cover}
 .open3d{position:absolute;right:44px;bottom:40px;border:0;font-family:inherit;cursor:pointer;box-shadow:0 10px 24px -10px #000a;outline:2px solid var(--pearl);outline-offset:-5px}
@@ -294,7 +294,7 @@ kbd.wide{padding:0 12px}kbd.on{background:var(--mint);transform:translateY(2px);
   .viewer{height:62vh}
   .viewer[data-mode=both]{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:96vh}
   .viewer[data-mode=both] .pane-image{height:32vh}
-  .pane::after{border-image-width:54px}.pane-image{padding:13px}
+  .pane-image{padding:13px}
   .switch button{padding:9px 13px;font-size:.88rem}
   .open3d{right:50%;transform:translateX(50%)!important;bottom:32px;white-space:nowrap}
   .model-info{left:16px!important;right:16px;bottom:16px!important;max-width:none;padding:12px 40px 12px 16px}

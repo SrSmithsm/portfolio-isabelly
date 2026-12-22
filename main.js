@@ -1,3 +1,5 @@
+import './moldura.js?v=1';
+
 // Galeria em tela cheia
 const lb = document.getElementById('lightbox');
 const lbImg = lb.querySelector('img');
