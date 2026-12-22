@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Isabelly Nascimento · Arquitetura e Urbanismo</title>
   <meta name="description" content="Portfólio de Isabelly da Silva Nascimento, estudante de Arquitetura e Urbanismo.">
+  <meta property="og:title" content="Isabelly Nascimento · Arquitetura e Urbanismo">
+  <meta property="og:description" content="Projetos, detalhamento e uma maquete 3D para girar.">
+  <meta property="og:image" content="https://srsmithsm.github.io/portfolio-isabelly/img/bera-capa.jpg">
+  <meta name="theme-color" content="#FCF6EC">
+  <link rel="icon" href="img/nv/icone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..650;1,9..144,400..500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Federo&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=13">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -31,6 +36,10 @@
 <main>
 
   <!-- APRESENTAÇÃO -->
+  <div class="wall" data-live>
+  <!-- luz do sol entrando pelas folhas: sombra na parede, vidro colorido e folhagem -->
+  <div class="wall-light" aria-hidden="true"><img class="shade" src="img/nv/sombra.webp" alt="" width="720" height="720"></div>
+  <img class="leafage palm" src="img/nv/palma.svg" alt="" aria-hidden="true" width="620" height="640">
   <section id="inicio" class="hero">
     <div class="hero-text">
       <p class="eyebrow">Arquitetura e Urbanismo · 5º período</p>
@@ -46,13 +55,23 @@
         <a href="#modelo" class="btn btn-line">Explorar em 3D</a>
       </div>
     </div>
-    <figure class="hero-photo">
-      <img src="img/isabelly.jpg" alt="Foto de Isabelly Nascimento" width="800" height="1068">
+    <figure class="nv-window">
+      <img class="spill" src="img/nv/janela-vidro.svg" alt="" aria-hidden="true" width="600" height="810">
+      <div class="view"><img src="img/isabelly.jpg" alt="Foto de Isabelly Nascimento" width="800" height="1068"></div>
+      <img class="frame" src="img/nv/janela.svg" alt="" aria-hidden="true" width="600" height="810">
     </figure>
   </section>
+  </div>
+  <div class="railing" aria-hidden="true"></div>
 
   <!-- SOBRE -->
-  <section id="sobre" class="about">
+  <section id="sobre" class="about" data-live>
+    <div class="canopy" aria-hidden="true">
+      <img class="sun" src="img/nv/luz.webp?v=3" alt="" width="1200" height="615">
+      <span class="beams"></span>
+      <img class="leafage branch" src="img/nv/ramo.svg" alt="" width="560" height="500" loading="lazy">
+      <img class="leafage palm2" src="img/nv/palma.svg" alt="" width="620" height="640" loading="lazy">
+    </div>
     <div class="about-text">
       <p class="eyebrow">Sobre</p>
       <h2>Por que arquitetura</h2>
@@ -64,12 +83,8 @@
     </ul>
   </section>
 
-  <!-- FAIXA DE PALETA -->
-  <div class="palette-strip" aria-hidden="true">
-    <span style="--c:var(--ochre)"></span><span style="--c:var(--cyan)"></span><span style="--c:var(--aqua)"></span><span style="--c:var(--mint)"></span><span style="--c:var(--astra)"></span>
-  </div>
-
   <!-- PROJETOS -->
+  <div class="papered">
   <section id="projetos" class="section">
     <div class="section-head">
       <p class="eyebrow">Projetos</p>
@@ -79,19 +94,20 @@
 
     <div class="cards">
       <a class="card" href="#bera">
-        <img src="img/bera-render-4.jpg" alt="" loading="lazy">
+        <img src="img/bera-render-4.jpg" alt="" loading="lazy" width="1201" height="563">
         <div><span class="tag">Habitação coletiva</span><h3>Bera Madeira</h3><p>Conjunto de habitação social com três blocos, lojas e áreas de convivência.</p></div>
       </a>
       <a class="card" href="#parque">
-        <img src="img/parque-render-masc.jpg" alt="" loading="lazy">
+        <img src="img/parque-render-masc.jpg" alt="" loading="lazy" width="901" height="1132">
         <div><span class="tag">Estágio · detalhamento</span><h3>Parque Circuito</h3><p>Detalhamento dos espelhos dos banheiros de um parque público.</p></div>
       </a>
       <a class="card" href="#casa">
-        <img src="img/casa-layout.jpg" alt="" loading="lazy">
+        <img src="img/casa-layout.jpg" alt="" loading="lazy" width="1601" height="1279">
         <div><span class="tag">Residência unifamiliar</span><h3>Casa Gerações</h3><p>O primeiro projeto da faculdade: uma casa de dois pavimentos.</p></div>
       </a>
     </div>
   </section>
+  </div>
 
   <!-- BERA MADEIRA -->
   <article id="bera" class="project">
@@ -114,18 +130,18 @@
           <li><span>Cobertura</span>Telha metálica sanduíche. O policarbonato foi descartado porque deixaria a área como uma estufa.</li>
           <li><span>Materiais</span>Cobogó de tijolo aparente, azulejos com padrões e cores que fogem do branco e cinza.</li>
         </ul>
-        <a href="#modelo" class="btn btn-dark">Girar o modelo 3D</a>
+        <a href="#modelo" class="btn btn-dark">Ver a maquete em 3D</a>
       </div>
       <div class="gallery g-bera">
-        <button class="g-item wide"><img src="img/bera-render-1.jpg" alt="Playground e salão comunitário" loading="lazy"></button>
-        <button class="g-item"><img src="img/bera-render-2.jpg" alt="Academia ao ar livre" loading="lazy"></button>
-        <button class="g-item"><img src="img/bera-render-3.jpg" alt="Salão comunitário com pergolado" loading="lazy"></button>
-        <button class="g-item"><img src="img/bera-implantacao.jpg" alt="Implantação humanizada" loading="lazy"></button>
-        <button class="g-item"><img src="img/bera-materiais.jpg" alt="Paleta, estrutura e texturas" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/bera-layout.jpg" alt="Layout dos apartamentos e das lojas" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/bera-fachadas.jpg" alt="Fachadas dos blocos Tucunaré, Açaí e Cupuaçu" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/bera-corte.jpg" alt="Corte do conjunto" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/bera-solucoes.jpg" alt="Soluções arquitetônicas" loading="lazy"></button>
+        <button class="g-item wide framed"><img src="img/bera-render-1.jpg" alt="Playground e salão comunitário" loading="lazy" width="1201" height="601"></button>
+        <button class="g-item"><img src="img/bera-render-2.jpg" alt="Academia ao ar livre" loading="lazy" width="1201" height="609"></button>
+        <button class="g-item"><img src="img/bera-render-3.jpg" alt="Salão comunitário com pergolado" loading="lazy" width="1201" height="554"></button>
+        <button class="g-item"><img src="img/bera-implantacao.jpg" alt="Implantação humanizada" loading="lazy" width="1101" height="840"></button>
+        <button class="g-item"><img src="img/bera-materiais.jpg" alt="Paleta, estrutura e texturas" loading="lazy" width="901" height="1089"></button>
+        <button class="g-item wide"><img src="img/bera-layout.jpg" alt="Layout dos apartamentos e das lojas" loading="lazy" width="1501" height="771"></button>
+        <button class="g-item wide"><img src="img/bera-fachadas.jpg" alt="Fachadas dos blocos Tucunaré, Açaí e Cupuaçu" loading="lazy" width="1501" height="683"></button>
+        <button class="g-item wide"><img src="img/bera-corte.jpg" alt="Corte do conjunto" loading="lazy" width="1601" height="280"></button>
+        <button class="g-item wide"><img src="img/bera-solucoes.jpg" alt="Soluções arquitetônicas" loading="lazy" width="1401" height="676"></button>
       </div>
     </div>
   </article>
@@ -135,28 +151,40 @@
     <div class="model-head">
       <div>
         <p class="eyebrow">Explore</p>
-        <h2>Bera Madeira em 3D</h2>
-        <p class="muted">Arraste para girar, use a rolagem ou a pinça para aproximar e clique num bloco para ver os detalhes.</p>
+        <h2>Bera Madeira por dentro do conjunto</h2>
+        <p class="muted">Escolha como ver: o render, a maquete 3D ou os dois juntos.</p>
       </div>
       <div class="model-controls">
-        <button data-view="perspectiva" class="chip active">Perspectiva</button>
-        <button data-view="topo" class="chip">Vista de cima</button>
-        <button data-view="rua" class="chip">Nível da rua</button>
-        <button id="spin" class="chip">Pausar giro</button>
+        <div class="switch" role="group" aria-label="Como ver o projeto">
+          <button data-mode="image" aria-pressed="true">Imagem</button>
+          <button data-mode="model" aria-pressed="false">Maquete 3D</button>
+          <button data-mode="both" aria-pressed="false">Os dois</button>
+        </div>
       </div>
     </div>
-    <div class="model-stage" id="stage">
-      <div class="model-poster" id="poster">
-        <img src="img/bera-capa.jpg" alt="">
-        <span>Carregando modelo 3D…</span>
+    <div class="viewer" id="viewer" data-mode="image">
+      <figure class="pane pane-image">
+        <img src="img/bera-capa.jpg" alt="Render da área central do Bera Madeira, com o pavilhão de vidro entre os blocos" loading="lazy" width="1401" height="811">
+        <button class="btn btn-dark open3d" id="open3d">Girar a maquete em 3D</button>
+      </figure>
+      <div class="pane model-stage" id="stage">
+        <p class="model-status" id="status" role="status">Carregando a maquete…</p>
+        <img class="model-plan" id="plan" src="img/bera-implantacao.jpg" alt="" loading="lazy" width="1101" height="840">
+        <div class="model-labels" id="labels"></div>
+        <p class="model-hint" id="hint">Arraste para girar · clique num bloco</p>
+        <p class="wheel-tip" id="wheel-tip" aria-hidden="true">Para aproximar, use Ctrl + roda do mouse</p>
+        <div class="model-info" id="info" hidden aria-live="polite">
+          <button class="close" aria-label="Fechar e desmarcar">×</button>
+          <span class="selected-tag">✓ Selecionado</span>
+          <h4></h4><p></p>
+        </div>
       </div>
-      <div class="model-labels" id="labels"></div>
-      <p class="model-hint" id="hint">Clique num bloco ou num rótulo para ver os detalhes</p>
-      <div class="model-info" id="info" hidden aria-live="polite">
-        <button class="close" aria-label="Fechar e desmarcar">×</button>
-        <span class="selected-tag">✓ Selecionado</span>
-        <h4></h4><p></p>
-      </div>
+    </div>
+    <div class="view-chips" role="group" aria-label="Vistas da maquete">
+      <button data-view="perspectiva" class="chip active">Perspectiva</button>
+      <button data-view="topo" class="chip">Vista de cima</button>
+      <button data-view="rua" class="chip">Nível da rua</button>
+      <button id="spin" class="chip">Pausar giro</button>
     </div>
     <p class="note">Volumetria simplificada, montada a partir das pranchas do projeto, para leitura do conjunto. Não é o modelo original.</p>
   </section>
@@ -182,11 +210,11 @@
         </ul>
       </div>
       <div class="gallery g-parque">
-        <button class="g-item tall"><img src="img/parque-render-masc.jpg" alt="Render do banheiro masculino" loading="lazy"></button>
-        <button class="g-item tall"><img src="img/parque-render-pcd.jpg" alt="Render do banheiro PcD" loading="lazy"></button>
-        <button class="g-item"><img src="img/parque-render-planta.jpg" alt="Render em planta da bancada" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/parque-detalhe-masc.jpg" alt="Detalhamento do espelho: planta e vistas" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/parque-detalhe-pcd.jpg" alt="Detalhamento do espelho do banheiro PcD" loading="lazy"></button>
+        <button class="g-item tall framed"><img src="img/parque-render-masc.jpg" alt="Render do banheiro masculino" loading="lazy" width="901" height="1132"></button>
+        <button class="g-item tall framed"><img src="img/parque-render-pcd.jpg" alt="Render do banheiro PcD" loading="lazy" width="801" height="1146"></button>
+        <button class="g-item"><img src="img/parque-render-planta.jpg" alt="Render em planta da bancada" loading="lazy" width="701" height="776"></button>
+        <button class="g-item wide"><img src="img/parque-detalhe-masc.jpg" alt="Detalhamento do espelho: planta e vistas" loading="lazy" width="1501" height="720"></button>
+        <button class="g-item wide"><img src="img/parque-detalhe-pcd.jpg" alt="Detalhamento do espelho do banheiro PcD" loading="lazy" width="1501" height="584"></button>
       </div>
     </div>
   </article>
@@ -210,22 +238,25 @@
         </ul>
       </div>
       <div class="gallery g-casa">
-        <button class="g-item wide"><img src="img/casa-layout.jpg" alt="Plantas de layout do térreo e do 1º andar" loading="lazy"></button>
-        <button class="g-item wide"><img src="img/casa-implantacao.jpg" alt="Planta de implantação" loading="lazy"></button>
+        <button class="g-item wide framed"><img src="img/casa-layout.jpg" alt="Plantas de layout do térreo e do 1º andar" loading="lazy" width="1601" height="1279"></button>
+        <button class="g-item wide"><img src="img/casa-implantacao.jpg" alt="Planta de implantação" loading="lazy" width="1401" height="979"></button>
       </div>
     </div>
   </article>
 
   <!-- CONTATO -->
-  <section id="contato" class="contact">
+  <div class="railing on-cyan" aria-hidden="true"></div>
+  <section id="contato" class="contact" data-live>
+    <img class="leafage branch3" src="img/nv/ramo.svg" alt="" aria-hidden="true" width="560" height="500" loading="lazy">
     <h2>Vamos conversar?</h2>
     <p>Aberta a estágios e a projetos.</p>
+    <p class="soon">Contatos em breve</p>
+    <!-- Quando houver os contatos reais, trocar a linha acima por:
     <div class="hero-actions">
-      <!-- TODO: trocar pelos contatos reais -->
-      <a href="mailto:" class="btn btn-ink">E-mail</a>
-      <a href="#" class="btn btn-line-ink">Instagram</a>
-      <a href="#" class="btn btn-line-ink">LinkedIn</a>
-    </div>
+      <a href="mailto:EMAIL" class="btn btn-ink">E-mail</a>
+      <a href="URL-INSTAGRAM" class="btn btn-line-ink">Instagram</a>
+      <a href="URL-LINKEDIN" class="btn btn-line-ink">LinkedIn</a>
+    </div> -->
   </section>
 </main>
 
@@ -240,6 +271,6 @@
   <p></p>
 </dialog>
 
-<script type="module" src="main.js"></script>
+<script type="module" src="main.js?v=13"></script>
 </body>
 </html>

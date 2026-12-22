@@ -14,22 +14,51 @@ lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.co
 // Elementos que surgem ao rolar
 const io = new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-}, { threshold: .12 });
+}, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('.card, .project-head, .project-text, .gallery, .about-text, .about blockquote, .section-head')
   .forEach(el => { el.classList.add('reveal'); io.observe(el); });
 
-// O 3D só é baixado quando a pessoa chega perto da seção
+// Visualizador: imagem, maquete 3D ou os dois. O 3D só é baixado quando a pessoa escolhe vê-lo.
 const stage = document.getElementById('stage');
-let loaded = false;
-const io3d = new IntersectionObserver(async entries => {
-  if (loaded || !entries.some(e => e.isIntersecting)) return;
-  loaded = true; io3d.disconnect();
+const section = document.getElementById('modelo');
+const viewer = document.getElementById('viewer');
+const statusEl = document.getElementById('status');
+let scene3d = null, loading = null;
+async function setMode(mode) {
+  viewer.dataset.mode = mode;
+  document.querySelectorAll('[data-mode][aria-pressed]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  if (mode === 'image') { scene3d?.closeModel(); section.classList.remove('is-open'); return; }
   try {
-    const { initScene } = await import('./scene3d.js');
-    initScene(stage);
+    loading ??= import('./scene3d.js?v=13').then(m => m.initScene(stage));
+    scene3d = await loading;
+    if (viewer.dataset.mode === 'image') return; // mudou de ideia enquanto carregava
+    section.classList.add('is-open');
+    scene3d.openModel();
   } catch (err) {
-    console.error(err);
-    document.querySelector('#poster span').textContent = 'Não foi possível carregar o 3D neste navegador.';
+    console.error(err); loading = null;
+    statusEl.textContent = 'A maquete 3D não abriu neste navegador. A imagem continua disponível.';
   }
-}, { rootMargin: '400px' });
-io3d.observe(stage);
+}
+document.querySelectorAll('.switch [data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('open3d').addEventListener('click', () => {
+  setMode('model');
+  document.querySelector('.switch [data-mode=model]').focus({ preventScroll: true });
+});
+
+// Folhas e luz só se mexem com a seção na tela
+const live = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
+document.querySelectorAll('[data-live]').forEach(el => live.observe(el));
+
+// A vista atrás da janela se desloca de leve com o mouse, como quem muda de lugar na sala
+const win = document.querySelector('.nv-window');
+if (win && matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+  let raf = 0;
+  addEventListener('pointermove', e => {
+    if (raf || scrollY > innerHeight) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      win.style.setProperty('--mx', ((e.clientX / innerWidth - .5) * 2).toFixed(3));
+      win.style.setProperty('--my', ((e.clientY / innerHeight - .5) * 2).toFixed(3));
+    });
+  });
+}
