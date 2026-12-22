@@ -5,7 +5,8 @@ const lbCap = lb.querySelector('p');
 document.querySelectorAll('.g-item').forEach(btn => {
   btn.addEventListener('click', () => {
     const img = btn.querySelector('img');
-    lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = img.alt;
+    const cap = btn.querySelector('.cap').textContent;
+    lbImg.src = img.src; lbImg.alt = cap; lbCap.textContent = cap;
     lb.showModal();
   });
 });
@@ -24,16 +25,18 @@ const section = document.getElementById('modelo');
 const viewer = document.getElementById('viewer');
 const statusEl = document.getElementById('status');
 let scene3d = null, loading = null;
+// O guia mostra teclas no computador e gestos no celular
+if (matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints && innerWidth < 900)) section.classList.add('touch');
 async function setMode(mode) {
   viewer.dataset.mode = mode;
   document.querySelectorAll('[data-mode][aria-pressed]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   if (mode === 'image') { scene3d?.closeModel(); section.classList.remove('is-open'); return; }
   try {
-    loading ??= import('./scene3d.js?v=13').then(m => m.initScene(stage));
+    loading ??= import('./scene3d.js?v=33').then(m => m.initScene(stage));
     scene3d = await loading;
     if (viewer.dataset.mode === 'image') return; // mudou de ideia enquanto carregava
     section.classList.add('is-open');
-    scene3d.openModel();
+    scene3d.openModel(mode === 'both' ? 'render' : null); // lado a lado: a maquete abre no mesmo ângulo da imagem
   } catch (err) {
     console.error(err); loading = null;
     statusEl.textContent = 'A maquete 3D não abriu neste navegador. A imagem continua disponível.';

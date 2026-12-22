@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Federo&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=33">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -70,7 +70,6 @@
       <img class="sun" src="img/nv/luz.webp?v=3" alt="" width="1200" height="615">
       <span class="beams"></span>
       <img class="leafage branch" src="img/nv/ramo.svg" alt="" width="560" height="500" loading="lazy">
-      <img class="leafage palm2" src="img/nv/palma.svg" alt="" width="620" height="640" loading="lazy">
     </div>
     <div class="about-text">
       <p class="eyebrow">Sobre</p>
@@ -94,15 +93,18 @@
 
     <div class="cards">
       <a class="card" href="#bera">
-        <img src="img/bera-render-4.jpg" alt="" loading="lazy" width="1201" height="563">
+        <span class="card-img"><img src="img/bera-render-4.jpg" alt="" loading="lazy" width="1201" height="563"></span>
+        <img class="card-emblem" src="img/nv/emblema-bera.svg" alt="" width="120" height="120">
         <div><span class="tag">Habitação coletiva</span><h3>Bera Madeira</h3><p>Conjunto de habitação social com três blocos, lojas e áreas de convivência.</p></div>
       </a>
       <a class="card" href="#parque">
-        <img src="img/parque-render-masc.jpg" alt="" loading="lazy" width="901" height="1132">
+        <span class="card-img"><img src="img/parque-render-masc.jpg" alt="" loading="lazy" width="901" height="1132"></span>
+        <img class="card-emblem" src="img/nv/emblema-parque.svg" alt="" width="120" height="120">
         <div><span class="tag">Estágio · detalhamento</span><h3>Parque Circuito</h3><p>Detalhamento dos espelhos dos banheiros de um parque público.</p></div>
       </a>
       <a class="card" href="#casa">
-        <img src="img/casa-layout.jpg" alt="" loading="lazy" width="1601" height="1279">
+        <span class="card-img"><img src="img/casa-layout.jpg" alt="" loading="lazy" width="1601" height="1279"></span>
+        <img class="card-emblem" src="img/nv/emblema-casa.svg" alt="" width="120" height="120">
         <div><span class="tag">Residência unifamiliar</span><h3>Casa Gerações</h3><p>O primeiro projeto da faculdade: uma casa de dois pavimentos.</p></div>
       </a>
     </div>
@@ -112,7 +114,7 @@
   <!-- BERA MADEIRA -->
   <article id="bera" class="project">
     <div class="project-head">
-      <span class="num">01</span>
+      <span class="emblem"><img src="img/nv/emblema-bera.svg" alt="" width="120" height="120"></span>
       <div>
         <p class="eyebrow">Projeto acadêmico em grupo · Habitação de Interesse Social</p>
         <h2>Bera Madeira</h2>
@@ -124,24 +126,24 @@
         <p>Um conjunto de habitação social pensado para dar <strong>tranquilidade, conforto e segurança</strong> a famílias de baixa renda, valorizando a Amazônia e o seu clima. A ideia é mostrar que funcionalidade e estética também são para quem mora em habitação social.</p>
         <p>São três blocos com nomes amazônicos (<strong>Tucunaré, Açaí e Cupuaçu</strong>), com lojas no térreo, apartamentos de 2 e 3 quartos, unidades acessíveis, salão comunitário, lavanderia, espaço pet, academia ao ar livre, playground e campo.</p>
         <ul class="facts">
-          <li><span>Implantação</span>Blocos orientados pelo norte para melhorar o conforto térmico e encurtar os trajetos do dia a dia.</li>
-          <li><span>Terreno</span>Rampas e áreas de convivência que acompanham os desníveis do terreno.</li>
-          <li><span>Estrutura</span>Metálica: execução rápida, grandes vãos e menos peso.</li>
-          <li><span>Cobertura</span>Telha metálica sanduíche. O policarbonato foi descartado porque deixaria a área como uma estufa.</li>
-          <li><span>Materiais</span>Cobogó de tijolo aparente, azulejos com padrões e cores que fogem do branco e cinza.</li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#norte"/></svg><span>Implantação</span><p>Blocos orientados pelo norte para melhorar o conforto térmico e encurtar os trajetos do dia a dia.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#rampa"/></svg><span>Terreno</span><p>Rampas e áreas de convivência que acompanham os desníveis do terreno.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#tesoura"/></svg><span>Estrutura</span><p>Metálica: execução rápida, grandes vãos e menos peso.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#cobertura"/></svg><span>Cobertura</span><p>Telha metálica sanduíche. O policarbonato foi descartado porque deixaria a área como uma estufa.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#cobogo"/></svg><span>Materiais</span><p>Cobogó de tijolo aparente, azulejos com padrões e cores que fogem do branco e cinza.</p></li>
         </ul>
         <a href="#modelo" class="btn btn-dark">Ver a maquete em 3D</a>
       </div>
       <div class="gallery g-bera">
-        <button class="g-item wide framed"><img src="img/bera-render-1.jpg" alt="Playground e salão comunitário" loading="lazy" width="1201" height="601"></button>
-        <button class="g-item"><img src="img/bera-render-2.jpg" alt="Academia ao ar livre" loading="lazy" width="1201" height="609"></button>
-        <button class="g-item"><img src="img/bera-render-3.jpg" alt="Salão comunitário com pergolado" loading="lazy" width="1201" height="554"></button>
-        <button class="g-item"><img src="img/bera-implantacao.jpg" alt="Implantação humanizada" loading="lazy" width="1101" height="840"></button>
-        <button class="g-item"><img src="img/bera-materiais.jpg" alt="Paleta, estrutura e texturas" loading="lazy" width="901" height="1089"></button>
-        <button class="g-item wide"><img src="img/bera-layout.jpg" alt="Layout dos apartamentos e das lojas" loading="lazy" width="1501" height="771"></button>
-        <button class="g-item wide"><img src="img/bera-fachadas.jpg" alt="Fachadas dos blocos Tucunaré, Açaí e Cupuaçu" loading="lazy" width="1501" height="683"></button>
-        <button class="g-item wide"><img src="img/bera-corte.jpg" alt="Corte do conjunto" loading="lazy" width="1601" height="280"></button>
-        <button class="g-item wide"><img src="img/bera-solucoes.jpg" alt="Soluções arquitetônicas" loading="lazy" width="1401" height="676"></button>
+        <button class="g-item wide"><span class="ph"><img src="img/bera-render-1.jpg" alt="" loading="lazy" width="1201" height="601"></span><span class="cap">Playground e salão comunitário</span></button>
+        <button class="g-item"><span class="ph"><img src="img/bera-implantacao.jpg" alt="" loading="lazy" width="1101" height="840"></span><span class="cap">Implantação humanizada</span></button>
+        <button class="g-item"><span class="ph"><img src="img/bera-materiais.jpg" alt="" loading="lazy" width="901" height="1089"></span><span class="cap">Paleta, estrutura e texturas</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/bera-layout.jpg" alt="" loading="lazy" width="1501" height="771"></span><span class="cap">Layout dos apartamentos e das lojas</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/bera-corte.jpg" alt="" loading="lazy" width="1601" height="280"></span><span class="cap">Corte do conjunto</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/bera-fachadas.jpg" alt="" loading="lazy" width="1501" height="683"></span><span class="cap">Fachadas: Tucunaré, Açaí e Cupuaçu</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/bera-solucoes.jpg" alt="" loading="lazy" width="1401" height="676"></span><span class="cap">Soluções arquitetônicas</span></button>
+        <button class="g-item"><span class="ph"><img src="img/bera-render-2.jpg" alt="" loading="lazy" width="1201" height="609"></span><span class="cap">Academia ao ar livre</span></button>
+        <button class="g-item"><span class="ph"><img src="img/bera-render-3.jpg" alt="" loading="lazy" width="1201" height="554"></span><span class="cap">Salão comunitário com pergolado</span></button>
       </div>
     </div>
   </article>
@@ -151,7 +153,7 @@
     <div class="model-head">
       <div>
         <p class="eyebrow">Explore</p>
-        <h2>Bera Madeira por dentro do conjunto</h2>
+        <h2>Passeie pelo conjunto</h2>
         <p class="muted">Escolha como ver: o render, a maquete 3D ou os dois juntos.</p>
       </div>
       <div class="model-controls">
@@ -171,8 +173,8 @@
         <p class="model-status" id="status" role="status">Carregando a maquete…</p>
         <img class="model-plan" id="plan" src="img/bera-implantacao.jpg" alt="" loading="lazy" width="1101" height="840">
         <div class="model-labels" id="labels"></div>
-        <p class="model-hint" id="hint">Arraste para girar · clique num bloco</p>
-        <p class="wheel-tip" id="wheel-tip" aria-hidden="true">Para aproximar, use Ctrl + roda do mouse</p>
+        <p class="model-hint" id="hint"><span class="for-keys">Clique e use W A S D para andar</span><span class="for-touch">Arraste para o lado para girar</span></p>
+        <p class="wheel-tip" id="wheel-tip" aria-hidden="true">Para se aproximar, use W ou Ctrl + roda</p>
         <div class="model-info" id="info" hidden aria-live="polite">
           <button class="close" aria-label="Fechar e desmarcar">×</button>
           <span class="selected-tag">✓ Selecionado</span>
@@ -180,19 +182,36 @@
         </div>
       </div>
     </div>
+    <div class="guide" role="note" aria-label="Como se mover na maquete">
+      <p class="guide-title">Como passear</p>
+      <ul class="for-keys">
+        <li><span class="keys wasd" aria-hidden="true"><kbd data-k="w">W</kbd><kbd data-k="a">A</kbd><kbd data-k="s">S</kbd><kbd data-k="d">D</kbd></span><span><b>Andar</b><small><span class="sr">Teclas W, A, S e D, </span>ou as setas do teclado</small></span></li>
+        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><rect x="14" y="4" width="20" height="32" rx="10"/><path class="fill" d="M24 4a10 10 0 0 0-10 10v3h10z"/><path d="M14 17h20M24 4v13M8 15l-5 5 5 5M40 15l5 5-5 5"/></svg><span><b>Olhar em volta</b><small>segure o clique e arraste</small></span></li>
+        <li><span class="keys" aria-hidden="true"><kbd data-k="q">Q</kbd><kbd data-k="e">E</kbd></span><span><b>Descer e subir</b><small><span class="sr">Teclas Q e E: </span>Q desce, E sobe</small></span></li>
+        <li><span class="keys" aria-hidden="true"><kbd data-k="shift" class="wide">Shift</kbd></span><span><b>Ir mais rápido</b><small><span class="sr">Tecla Shift, </span>segure enquanto anda</small></span></li>
+        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><path d="M18 8l16 13-8 1 5 9-4 2-5-9-5 6z"/></svg><span><b>Conhecer um bloco</b><small>clique nele</small></span></li>
+      </ul>
+      <ul class="for-touch">
+        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="20" r="7" class="fill"/><path d="M12 13l-7 7 7 7M36 13l7 7-7 7"/></svg><span><b>Girar</b><small>um dedo, para os lados</small></span></li>
+        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><circle cx="17" cy="26" r="5" class="fill"/><circle cx="31" cy="14" r="5" class="fill"/><path d="M11 32l-6 5M5 31v6h6M37 8l6-5M37 3h6v6"/></svg><span><b>Aproximar</b><small>dois dedos, em pinça</small></span></li>
+        <li><svg class="mouse" viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="20" r="5" class="fill"/><circle cx="24" cy="20" r="12"/></svg><span><b>Conhecer um bloco</b><small>toque nele</small></span></li>
+      </ul>
+    </div>
     <div class="view-chips" role="group" aria-label="Vistas da maquete">
       <button data-view="perspectiva" class="chip active">Perspectiva</button>
       <button data-view="topo" class="chip">Vista de cima</button>
       <button data-view="rua" class="chip">Nível da rua</button>
+      <button data-view="render" class="chip">Ângulo do render</button>
       <button id="spin" class="chip">Pausar giro</button>
     </div>
-    <p class="note">Volumetria simplificada, montada a partir das pranchas do projeto, para leitura do conjunto. Não é o modelo original.</p>
+    <p class="note">Maquete feita para este site a partir das pranchas: volumes, níveis, rampas, escadas, vãos e coberturas seguem as medidas do projeto. Pessoas, plantas, mobiliário e cores das coberturas são ilustrativos.</p>
   </section>
 
   <!-- PARQUE CIRCUITO -->
   <article id="parque" class="project alt">
+    <div class="cobogo" aria-hidden="true"></div>
     <div class="project-head">
-      <span class="num">02</span>
+      <span class="emblem"><img src="img/nv/emblema-parque.svg" alt="" width="120" height="120"></span>
       <div>
         <p class="eyebrow">Estágio · Desenhista · 2026</p>
         <h2>Parque Circuito</h2>
@@ -203,18 +222,18 @@
         <p>No estágio, assinei como <strong>desenhista</strong> o detalhamento dos espelhos dos banheiros de um parque público: masculino, feminino, familiar e PcD, com plantas e vistas para a instalação, em escala 1:10.</p>
         <p>Foi o meu primeiro detalhamento de verdade, e o trabalho de que mais gosto até agora.</p>
         <ul class="facts">
-          <li><span>Peça</span>Espelho de 5 mm em perfil metálico preto fosco, com 70 cm (50 cm no banheiro familiar).</li>
-          <li><span>Fixação</span>Base chumbada na bancada de pedra e no teto, com travas para fixar o espelho.</li>
-          <li><span>Ambiente</span>Cobogó cerâmico, jardim vertical e cuba laranja sobre bancada escura.</li>
-          <li><span>Entrega</span>Medidas de instalação alinhadas ao eixo da bancada, e renders das vistas.</li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#espelho"/></svg><span>Peça</span><p>Espelho de 5 mm em perfil metálico preto fosco, com 70 cm (50 cm no banheiro familiar).</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#fixacao"/></svg><span>Fixação</span><p>Base chumbada na bancada de pedra e no teto, com travas para fixar o espelho.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#jardim"/></svg><span>Ambiente</span><p>Cobogó cerâmico, jardim vertical e cuba laranja sobre bancada escura.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#prancha"/></svg><span>Entrega</span><p>Medidas de instalação alinhadas ao eixo da bancada, e renders das vistas.</p></li>
         </ul>
       </div>
       <div class="gallery g-parque">
-        <button class="g-item tall framed"><img src="img/parque-render-masc.jpg" alt="Render do banheiro masculino" loading="lazy" width="901" height="1132"></button>
-        <button class="g-item tall framed"><img src="img/parque-render-pcd.jpg" alt="Render do banheiro PcD" loading="lazy" width="801" height="1146"></button>
-        <button class="g-item"><img src="img/parque-render-planta.jpg" alt="Render em planta da bancada" loading="lazy" width="701" height="776"></button>
-        <button class="g-item wide"><img src="img/parque-detalhe-masc.jpg" alt="Detalhamento do espelho: planta e vistas" loading="lazy" width="1501" height="720"></button>
-        <button class="g-item wide"><img src="img/parque-detalhe-pcd.jpg" alt="Detalhamento do espelho do banheiro PcD" loading="lazy" width="1501" height="584"></button>
+        <button class="g-item tall"><span class="ph"><img src="img/parque-render-masc.jpg" alt="" loading="lazy" width="901" height="1132"></span><span class="cap">Banheiro masculino</span></button>
+        <button class="g-item tall"><span class="ph"><img src="img/parque-render-pcd.jpg" alt="" loading="lazy" width="801" height="1146"></span><span class="cap">Banheiro PcD</span></button>
+        <button class="g-item tall"><span class="ph"><img src="img/parque-render-planta.jpg" alt="" loading="lazy" width="701" height="776"></span><span class="cap">Bancada vista de cima</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/parque-detalhe-masc.jpg" alt="" loading="lazy" width="1501" height="720"></span><span class="cap">Detalhamento do espelho: planta e vistas</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/parque-detalhe-pcd.jpg" alt="" loading="lazy" width="1501" height="584"></span><span class="cap">Detalhamento do espelho do banheiro PcD</span></button>
       </div>
     </div>
   </article>
@@ -222,7 +241,7 @@
   <!-- CASA GERAÇÕES -->
   <article id="casa" class="project">
     <div class="project-head">
-      <span class="num">03</span>
+      <span class="emblem"><img src="img/nv/emblema-casa.svg" alt="" width="120" height="120"></span>
       <div>
         <p class="eyebrow">3º período · Projeto em grupo · Residência unifamiliar</p>
         <h2>Casa Gerações</h2>
@@ -232,22 +251,20 @@
       <div class="project-text">
         <p>O <strong>primeiro projeto da faculdade</strong>: uma residência de dois pavimentos num lote de esquina, com garagem, sala e jantar integrados, cozinha, suíte no térreo e quartos no andar de cima.</p>
         <ul class="facts">
-          <li><span>Lote</span>Esquina com calçada verde e acessos separados para carro e pedestre.</li>
-          <li><span>Cobertura</span>Telha termoacústica com 5% de inclinação.</li>
-          <li><span>Entrega</span>Implantação em 1:100 e plantas de layout do térreo e do 1º andar em 1:50.</li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#lote"/></svg><span>Lote</span><p>Esquina com calçada verde e acessos separados para carro e pedestre.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#caida"/></svg><span>Cobertura</span><p>Telha termoacústica com 5% de inclinação.</p></li>
+          <li><svg class="ico" aria-hidden="true"><use href="img/nv/icones.svg#prancha"/></svg><span>Entrega</span><p>Implantação em 1:100 e plantas de layout do térreo e do 1º andar em 1:50.</p></li>
         </ul>
       </div>
       <div class="gallery g-casa">
-        <button class="g-item wide framed"><img src="img/casa-layout.jpg" alt="Plantas de layout do térreo e do 1º andar" loading="lazy" width="1601" height="1279"></button>
-        <button class="g-item wide"><img src="img/casa-implantacao.jpg" alt="Planta de implantação" loading="lazy" width="1401" height="979"></button>
+        <button class="g-item wide"><span class="ph"><img src="img/casa-layout.jpg" alt="" loading="lazy" width="1601" height="1279"></span><span class="cap">Plantas de layout do térreo e do 1º andar</span></button>
+        <button class="g-item wide"><span class="ph"><img src="img/casa-implantacao.jpg" alt="" loading="lazy" width="1401" height="979"></span><span class="cap">Planta de implantação</span></button>
       </div>
     </div>
   </article>
 
   <!-- CONTATO -->
-  <div class="railing on-cyan" aria-hidden="true"></div>
-  <section id="contato" class="contact" data-live>
-    <img class="leafage branch3" src="img/nv/ramo.svg" alt="" aria-hidden="true" width="560" height="500" loading="lazy">
+  <section id="contato" class="contact">
     <h2>Vamos conversar?</h2>
     <p>Aberta a estágios e a projetos.</p>
     <p class="soon">Contatos em breve</p>
@@ -271,6 +288,6 @@
   <p></p>
 </dialog>
 
-<script type="module" src="main.js?v=13"></script>
+<script type="module" src="main.js?v=33"></script>
 </body>
 </html>
