@@ -304,3 +304,16 @@ kbd.wide{padding:0 12px}kbd.on{background:var(--mint);transform:translateY(2px);
   .guide{padding:14px 16px}.guide ul{gap:12px 24px;justify-content:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+/* mouse travado na maquete (Shift) */
+.lock-btn{position:absolute;right:26px;bottom:24px;z-index:3;display:flex;align-items:center;gap:10px;padding:7px 9px 7px 16px;min-height:42px;border:1.5px solid var(--ink);border-radius:999px;background:var(--pearl);color:var(--ink);font:500 .88rem var(--sans);cursor:pointer}
+.lock-btn:hover{background:#fff}.lock-btn kbd{padding:0 10px;background:#fff}
+.lock-btn[aria-pressed=true]{background:var(--mint)}
+.model-stage:not(.open) .lock-btn,.model-stage.intro .lock-btn,.model-section.touch .lock-btn{display:none}
+.lock-tip{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:3;margin:0;padding:6px 14px;border-radius:999px;background:#2B1B11;color:var(--pearl);font-size:.85rem;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.model-stage.aiming .lock-tip{opacity:1}
+#viewer[data-mode=both] .model-hint{bottom:78px}
+@media (max-width:1000px){.model-section:not(.touch) .model-hint{bottom:78px}}
+.model-stage.aiming canvas{cursor:none}
+.aim-dot{display:none;position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--pearl);box-shadow:0 0 0 1.5px #2B1B11;z-index:3;pointer-events:none}
+.model-stage.aiming .aim-dot{display:block}

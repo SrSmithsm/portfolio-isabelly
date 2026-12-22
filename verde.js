@@ -62,7 +62,7 @@ class Mesh3 {                                                              // ju
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // copa de raio 1, com a base em y = 0: miolo escuro e cartões de folhas voltados para fora
 function crown(seed, lobes, cards, size, coreDetail) {
-  const r = rng(seed), m = new Mesh3(), mid = V(0, .5, 0), core = new THREE.IcosahedronGeometry(1, coreDetail).toNonIndexed().attributes.position, top = Math.max(...lobes.map(l => l[1] + l[3]));
+  const r = rng(seed), m = new Mesh3(), mid = V(0, .5, 0), core = new THREE.IcosahedronGeometry(1, coreDetail).attributes.position, top = Math.max(...lobes.map(l => l[1] + l[3]));
   for (const [x, y, z, k] of lobes) for (let i = 0; i < core.count; i += 3) {
     const t = [0, 1, 2].map(j => V().fromBufferAttribute(core, i + j)); m.tri(t.map(v => [x + v.x * k * .68, y + v.y * k * .66, z + v.z * k * .68]), t.map(v => v.toArray()), null, t.map(v => .8 + .2 * v.y));
   }
@@ -90,13 +90,30 @@ function palm() {
   }
   return m.build();
 }
-function broad() {                                                         // folhas largas em forma de coração, em hastes
-  const m = new Mesh3(), r = rng(9);
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.4, c = Math.cos(a), s = Math.sin(a), h = .45 + r() * .65, d = .22 + r() * .4, k = .24 + r() * .13, at = (f, o, y) => [c * (d + f) - s * o, h + y, s * (d + f) + c * o], n = V(c * .4, 1, s * .4).normalize().toArray(), sh = 1 + r() * .35;
-    m.tri([[-s * .012, 0, c * .012], [s * .012, 0, -c * .012], at(0, 0, 0)], [n], null, .6);
-    const tip = at(k * 1.5, 0, -k * .7), mid = at(k * .4, 0, .03), L = [at(-k * .35, -k * .5, -.02), at(k * .3, -k * .8, -.05), at(k * .9, -k * .55, -k * .3)], R = [at(-k * .35, k * .5, -.02), at(k * .3, k * .8, -.05), at(k * .9, k * .55, -k * .3)], b = at(0, 0, 0);
-    for (const S of [L, R]) { m.tri([b, S[0], S[1]], [n], null, sh); m.tri([b, S[1], mid], [n], null, sh * 1.06); m.tri([mid, S[1], S[2]], [n], null, sh); m.tri([mid, S[2], tip], [n], null, sh * .94); }
+// folha larga com nervuras, dobrada no meio e caída na ponta
+const bladeTex = () => tex(128, 128, g => {
+  const half = s => { g.beginPath(); g.moveTo(6, 64); g.bezierCurveTo(4, 64 + s * 40, 46, 64 + s * 66, 82, 64 + s * 40); g.quadraticCurveTo(108, 64 + s * 20, 126, 64); g.closePath(); g.fill(); };
+  g.fillStyle = '#e9ead8'; half(-1); g.fillStyle = '#cfd4bb'; half(1);
+  g.strokeStyle = '#fbffe6'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(4, 64); g.lineTo(124, 64); g.stroke();
+  g.lineWidth = 1.5; g.strokeStyle = '#a9b592'; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const x = 14 + i * 16; g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 12, 64 + s * 20, x + 24, 64 + s * (42 - i * 5)); g.stroke(); }
+});
+function broad(n = 10, seed = 9) {
+  const m = new Mesh3(), r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4 + r() * .4, c = Math.cos(a), s = Math.sin(a), t = i / n, h = 1.12 - t * .75 + r() * .12, d = .1 + t * .3, L = .5 + r() * .16, w = .23 + r() * .05, sh = 1.25 - t * .45;
+    const at = (f, o, y) => [c * (d + f) - s * o, h + y, s * (d + f) + c * o], nor = [[c * .25, 1, s * .25], [c * .7, .75, s * .7]].map(v => new THREE.Vector3(...v).normalize().toArray());
+    m.tri([[-s * .014, 0, c * .014], [s * .014, 0, -c * .014], at(.02, 0, 0)], [nor[0]], [[.5, .47], [.5, .53], [.5, .5]], .75);
+    const R = [[0, 0], [L * .5, .04 - t * .04], [L, -.2 - t * .1]];
+    for (let k = 0; k < 2; k++) for (const o of [-1, 1]) { const [f0, y0] = R[k], [f1, y1] = R[k + 1]; m.quad(at(f0, 0, y0), at(f1, 0, y1), at(f1, o * w, y1 + .07), at(f0, o * w, y0 + .07), [nor[k], nor[1], nor[1], nor[k]], sh * (o > 0 ? 1 : .93), [[k / 2, .5], [(k + 1) / 2, .5], [(k + 1) / 2, .5 + o * .5], [k / 2, .5 + o * .5]]); }
+  }
+  return m.build();
+}
+function cover() {                                                         // forração: tufos de folhas miúdas, baixos e largos
+  const m = new Mesh3(), r = rng(12);
+  for (let i = 0; i < 8; i++) {
+    const a = i * .785 + r() * .3, d = i % 2 ? .24 : .1, x = Math.cos(a) * d, z = Math.sin(a) * d, w = .27, tilt = i % 2 ? .75 : .35, c = Math.cos(a), s = Math.sin(a), y = i % 2 ? .15 : .25;
+    const p = (u, v) => [x + (c * u * Math.cos(tilt) - s * v) * w, y - u * Math.sin(tilt) * w, z + (s * u * Math.cos(tilt) + c * v) * w];
+    m.quad(p(-1, -1), p(1, -1), p(1, 1), p(-1, 1), [new THREE.Vector3(c * .5, 1, s * .5).normalize().toArray()], i % 2 ? .95 : 1.2);
   }
   return m.build();
 }
@@ -106,7 +123,7 @@ export function plant({ scene, G, px, pz, K, small, beds, ochre }) {
   const oneSide = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/, '')); }; return m; };   // o verso da folha recebe a mesma luz da frente
   const std = extra => oneSide(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: true, side: THREE.DoubleSide, ...extra }));
   // o centro do cartão é opaco: o miolo da copa usa esse ponto da textura
-  const leafM = std({ map: leafTex(), alphaTest: .36 }), frondM = std({ map: frondTex(), alphaTest: .36 }), plainM = std({}), barkM = new THREE.MeshStandardMaterial({ color: 0x8A705A, roughness: 1 });
+  const leafM = std({ map: leafTex(), alphaTest: .36 }), frondM = std({ map: frondTex(), alphaTest: .36 }), bladeM = std({ map: bladeTex(), alphaTest: .4 }), plainM = std({}), barkM = new THREE.MeshStandardMaterial({ color: 0x8A705A, roughness: 1 });
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), col = new THREE.Color(), r = rng(77), all = [];
   function many(geo, m, list, { cast = true, receive = true } = {}) {      // list: [x, y, z, sx, sy, giro, cor, variação]
     const o = new THREE.InstancedMesh(geo, m, list.length);
@@ -128,8 +145,13 @@ export function plant({ scene, G, px, pz, K, small, beds, ochre }) {
 
   const bush = crown(5, [[0, .5, 0, .62], [.4, .36, .1, .46], [-.36, .36, -.22, .46]], 30, .62, 0), GR = [0x86B56C, 0x78A968, 0x98C27A];
   many(bush, leafM, HEDGE.map(([x, y, s], i) => [px(x), G(x, y) - .04, pz(y), s, s * 1.1, i * 1.7, GR[i % 3]]));
-  many(palm(), frondM, [...PALMS.map(([x, y, s, lift = 0], i) => [px(x), G(x, y) + lift, pz(y), s * (.9 + r() * .2), s * (.9 + r() * .25), i * 1.9, i % 3 ? 0x9CCB62 : 0x86BC5C]), ...beds.filter((_, i) => i % 2).map(([x, y, z, s, a]) => [x, y, z, s, s, a, 0x86BC5C])]);
-  many(broad(), plainM, [...BROAD.map(([x, y, s, lift], i) => [px(x), G(x, y) + lift, pz(y), s, s, i * 2.1, i % 2 ? 0x5DA653 : 0x4F9950]), ...beds.filter((_, i) => i % 2 === 0).map(([x, y, z, s, a]) => [x, y, z, s * 1.05, s * 1.05, a, 0x5DA653])]);
+  many(palm(), frondM, [...PALMS.map(([x, y, s, lift = 0], i) => [px(x), G(x, y) + lift, pz(y), s * (.9 + r() * .2), s * (.9 + r() * .25), i * 1.9, i % 3 ? 0x9CCB62 : 0x86BC5C])]);
+  many(broad(), bladeM, BROAD.map(([x, y, s, lift], i) => [px(x), G(x, y) + lift, pz(y), s, s, i * 2.1, i % 2 ? 0x6DB05C : 0x579F55]));
+  // canteiros dentro dos prédios: ficam sob a laje, então só são desenhados com a câmera por perto
+  const of = k => beds.filter(b => b[5] === k), LOW = [0x9CC76B, 0x84B765, 0xB2CC74], MID = [0x67AE5B, 0x529A57, 0x7DB862], indoor = [
+    many(cover(), leafM, of(0).map(([x, y, z, s, a], i) => [x, y, z, s * .86, s * .95, a, LOW[i % 3]]), { cast: false }),
+    many(broad(9, 23), bladeM, of(1).map(([x, y, z, s, a], i) => [x, y, z, s * .78, s * .72, a, MID[i % 3]]), { cast: false }),
+    many(palm(), frondM, of(2).map(([x, y, z, s, a], i) => [x, y, z, s * .72, s * 1.5, a, i % 2 ? 0x8FC463 : 0x79B45A]), { cast: false })];
 
   // capim nos gramados: áreas [x0, y0, x1, y1, quantidade, inclinação da divisa]
   const blades = [], N = small ? .4 : 1;
@@ -142,5 +164,5 @@ export function plant({ scene, G, px, pz, K, small, beds, ochre }) {
   for (const [x, y] of [[621, 881], [773, 860]]) for (const [a, b, h, yy, open] of [[1.35, 1.35, .09, .46, false], [1.2, 1.2, .42, .21, true], [.62, .8, .5, .74, true]]) {
     const o = new THREE.Mesh(new THREE.CylinderGeometry(a, b, h, 20, 1, open), wood); o.position.set(px(x), G(x, y) + yy, pz(y)); o.castShadow = o.receiveShadow = true; o.raycast = () => {}; scene.add(o);
   }
-  return { meshes: all, see(camera, hide) { const v = !hide && camera.position.distanceTo(pc) > 6.5; for (const o of plaza) o.visible = v; } };   // sai da frente quando a câmera está debaixo da copa
+  return { meshes: all, see(camera, hide) { const v = !hide && camera.position.distanceTo(pc) > 6.5; for (const o of plaza) o.visible = v; const near = camera.position.y < 34; for (const o of indoor) o.visible = near; } };   // sai da frente quando a câmera está debaixo da copa
 }

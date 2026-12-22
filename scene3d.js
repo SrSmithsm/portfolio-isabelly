@@ -3,8 +3,9 @@
 // Tudo é geometria gerada no código (sem arquivo de modelo), para o site continuar leve.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { plant } from './verde.js?v=38';
-import { createPeople } from './gente.js?v=38';
+import { plant } from './verde.js?v=43';
+import { parkCars } from './carros.js?v=43';
+import { createPeople } from './gente.js?v=43';
 
 // Posições em pixels da implantação técnica; 1 px = 0,0913 m. Origem no meio da base, norte para cima (-z).
 const K = .0913, OX = 820, OZ = 780;
@@ -264,7 +265,7 @@ export function initScene(stage) {
   // ---------- blocos ----------
   const FH = 2.75, WALLH = 11, HD = 14.5, DEP = 8, STEP = 2.02, BAL = .95;     // pé-direito, altura, meia-largura, ala, recuo e sacada
   const roofY = z => WALLH + .04 + (HD - Math.abs(z)) * .15;                   // água de fora, i = 15%
-  const rib = ribTex(), palms = [];
+  const rib = ribTex(), beds = []; let seed = 41; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   function profile(w, z0, z1, y0, s, m, x, inner) {                         // corpo da ala: a parede sobe até encostar na cobertura
     const sh = new THREE.Shape([[z0, y0], [z1, y0], [z1, roofY(z1)], [z0, roofY(z0)]].map(([z, y]) => new THREE.Vector2(-z * s, y)));
     const geo = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false }); geo.rotateY(Math.PI / 2);
@@ -274,7 +275,7 @@ export function initScene(stage) {
     const o = makeGroup((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, b.floor), { group, inner, kit } = o;
     const L = b.mods.reduce((a, c) => a + c, 0), W = (b.x1 - b.x0) * K, voids = b.voids || VOIDS5, X = x => x - L / 2;
     const wall = mat(C.wall), slabM = mat(C.slab), frameM = mat(C.frame), metal = mat(C.metal, { roughness: .6 }), railW = mat(C.rail), railD = mat(C.railDark);
-    const glass = mat(C.glass, { roughness: .12, metalness: .35 }), panel = mat(C.glassRail, { transparent: true, opacity: .5, roughness: .25 }), leafD = mat(0xD9D0C2), soil = mat(0x8A6B4C);
+    const glass = mat(C.glass, { roughness: .12, metalness: .35 }), panel = mat(C.glassRail, { transparent: true, opacity: .5, roughness: .25 }), leafD = mat(0xD9D0C2);
     const local = (x, y) => [px(x) - group.position.x, pz(y) - group.position.z], ground = (x, z) => G((x + group.position.x) / K + OX, (z + group.position.z) / K + OZ) - inner.position.y;
     const glazed = (w, h, x, y, z, s, leaves = 2) => {                     // esquadria: marco escuro e folhas de vidro
       kit.box(frameM, w, h, .08, x, y, z); const lw = (w - .1) / leaves;
@@ -401,11 +402,29 @@ export function initScene(stage) {
     }
     for (const p of ring) if (p.seg) kit.railGaps(railW, ...p.seg, gaps);
 
-    // canteiros curvos da circulação térrea
-    const beds = b.mods.length === 4 ? [[7.6, 2.5], [18.4, 2.5], [25.9, 2.3]] : [[8.8, 2.1], [16.4, 2], [27, 2], [34.6, 2.1]];
-    for (const s of [-1, 1]) for (const [x, r] of beds) {
-      const d = add(new THREE.CylinderGeometry(r, r, .32, 28, 1, false, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI), soil, X(x), .16, s * 4.55, inner);
-      d.castShadow = false; for (let i = 0; i < 4; i++) palms.push([group.position.x + X(x) + (i - 1.5) * r * .45, inner.position.y + .3, group.position.z + s * (4.2 - (i % 2) * .6), .55 + (i % 3) * .1, i * 1.7]);
+    // canteiros da circulação térrea, com as curvas das plantas baixas: ondas, voltas de esquina e meias-luas das lojas
+    const lim = x => { const k = clamp(edges.findIndex(e => x < e) - 1, 0, b.mods.length - 1); return HD - (b.out[x <= 0 ? 0 : k] ? 0 : STEP) - DEP; };
+    const at = ([cx, cz, r], t) => [cx + r * Math.sin(t), cz - r * Math.cos(t)], free = ([x, z]) => z < lim(x) - .01;
+    const arm = (c, dir, end = Math.PI * .9) => { const p = []; for (let t = 0; t <= end; t += .13) { const q = at(c, dir * t); if (!free(q)) { let lo = t - .13, hi = t; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (free(at(c, dir * m))) lo = m; else hi = m; } p.push(at(c, dir * lo)); break; } p.push(q); } return p; };   // termina encostado na parede
+    const round = c => [...arm(c, -1).reverse(), ...arm(c, 1).slice(1)];
+    const wave = (a, v, d) => { const ang = (o, p) => Math.atan2(p[0] - o[0], o[1] - p[1]), p = arm(a, -1).reverse(), t1 = ang(a, v), t2 = ang(v, a), t3 = ang(v, d) - Math.PI * 2, t4 = ang(d, v); for (let k = 1; k <= 10; k++) p.push(at(a, t1 * k / 10)); for (let k = 1; k <= 18; k++) p.push(at(v, t2 + (t3 - t2) * k / 18)); for (let k = 1; k <= 10; k++) p.push(at(d, t4 * (1 - k / 10))); return [...p, ...arm(d, 1).slice(1)]; };
+    const PLAN = { 'Tucunaré': [[wave([7.62, 4.65, 2.53], [13.08, 1.39, 3.82], [18.53, 4.65, 2.53]), round([25.52, 5.23, 2.48]), round([31.26, 6.5, 1.12])]],
+      'Açaí': [[wave([16.17, 4.62, 2.55], [21.6, 1.33, 3.82], [27, 4.62, 2.55]), round([9.11, 5.18, 2.46]), round([35.08, 5.27, 1.99]), round([3.42, 6.5, 1.1]), round([39.9, 6.5, 1.1])]],
+      'Cupuaçu': [[round([8.39, 5.41, 2.05]), round([34.2, 5.22, 2.49]), round([3.42, 6.5, 1.1]), round([39.9, 6.5, 1.1])], [round([16.35, 5.47, 2.39]), round([27.04, 5.47, 2.39])]] }[b.name.slice(6)];
+    const curb = mat(0xD8CFC1), earth = mat(0x5F4632), V2 = p => new THREE.Vector2(...p);
+    const flat = (pts, s, top, h, m) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => V2([X(x), s * z]))), { depth: h, bevelEnabled: false }); g.rotateX(Math.PI / 2); add(g, m, 0, top, 0, inner).castShadow = false; };
+    for (const s of [-1, 1]) for (const front of [...PLAN[0], ...(s > 0 && PLAN[1] || [])]) {
+      const a = front[0], z = front[front.length - 1], back = [[z[0], lim(z[0])], ...edges.filter(e => e > a[0] && e < z[0]).reverse().flatMap(e => [[e, lim(e + .01)], [e, lim(e - .01)]]), [a[0], lim(a[0])]], area = [...front, ...back];
+      const ins = front.map((p, k) => { const u = front[Math.max(k - 1, 0)], v = front[Math.min(k + 1, front.length - 1)], dx = v[0] - u[0], dz = v[1] - u[1], l = Math.hypot(dx, dz) || 1; return [p[0] - dz / l * .16, p[1] + dx / l * .16]; });
+      flat([...ins, ...back], s, .32, .32, earth); flat([...front, ...[...ins].reverse()], s, .46, .46, curb);
+      const has = (x, y) => { let k = false; for (let i = 0, j = area.length - 1; i < area.length; j = i++) { const [xi, yi] = area[i], [xj, yj] = area[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
+      const xs = area.map(p => p[0]), zs = area.map(p => p[1]); let row = 0;
+      for (let y = Math.min(...zs) + .3; y < Math.max(...zs); y += .46, row++) for (let x = Math.min(...xs) + (row % 2 ? .55 : .25); x < Math.max(...xs); x += .58) {
+        const qx = x + (rnd() - .5) * .26, qz = y + (rnd() - .5) * .22; if (!has(qx, qz)) continue;
+        const df = Math.min(...front.map(p => Math.hypot(p[0] - qx, p[1] - qz))), dw = lim(qx) - qz; if (df < .36 || dw < .1) continue;
+        const kind = df < .7 ? 0 : dw < .95 && rnd() < .55 ? 2 : rnd() < .72 ? 1 : 0;       // borda baixa, folhas largas no meio, as altas junto da parede
+        beds.push([group.position.x + X(qx), inner.position.y + .31, group.position.z + s * qz, .85 + rnd() * .4, rnd() * 6.283, kind]);
+      }
     }
     kit.flush([panel]);
     register(b.name, o, [[W, 15, 30.5, 0, 7.3, 0]], 15.6, true);
@@ -515,14 +534,12 @@ export function initScene(stage) {
 
   // carros nas vagas a 45 graus
   const spots = [[351, 390, 0x6E9BA0], [427, 390, 0xE8DDC4], [1010, 391, 0x5C8FB8], [1087, 391, 0xF4F1EA], [1125, 391, 0x55585A], [971, 391, C.ochre]];
-  const carB = new THREE.InstancedMesh(box(1.75, .7, 4.1), mat(0xffffff, { roughness: .35 }), spots.length), carT = new THREE.InstancedMesh(box(1.5, .55, 2.1), mat(0x39464A, { roughness: .2 }), spots.length);
-  spots.forEach(([x, y, c], i) => { const a = x - 19 + 25 + 13, b = y - 32, g = Y(a, b); put(carB, i, px(a), g + .65, pz(b), Math.PI * .75); carB.setColorAt(i, col.set(c)); put(carT, i, px(a), g + 1.2, pz(b), Math.PI * .75); });
-  carB.castShadow = carT.castShadow = true; scene.add(carB, carT);
+  parkCars(scene, spots.map(([x, y, c], i) => { const a = x + 19, b = y - 32; return [px(a), Y(a, b) + .02, pz(b), Math.PI * .75, c, i % 2 ? 'seda' : 'hatch']; }));
   for (const [x, y] of [[436, 262], [1060, 262], [728, 656], [860, 762], [1040, 762], [1230, 762], [690, 930], [805, 1130], [450, 1143], [250, 1143], [1000, 1143], [1200, 1143]]) { const g = Y(x, y); site.box(tankM, .08, 5.4, .08, px(x), g + 2.7, pz(y)); site.box(whiteM, .34, .3, .34, px(x), g + 5.45, pz(y), .78); }
   site.flush();
 
   // ---------- vegetação (verde.js) e fechamento do terreno ----------
-  const green = plant({ scene, G, px, pz, K, small, beds: palms, ochre: 0xB98A5C });
+  const green = plant({ scene, G, px, pz, K, small, beds, ochre: 0xB98A5C });
   { // fechamento baixo e escuro dos renders, na linha do lote; abre nos dois acessos de carros e nos dois de pedestres
     const slats = canvasTex(64, 8, (g, w, h) => { const k = g.createLinearGradient(0, 0, w, 0); k.addColorStop(0, '#fff'); k.addColorStop(.62, '#e4e4e4'); k.addColorStop(.7, '#6b6b6b'); k.addColorStop(.86, '#6b6b6b'); k.addColorStop(1, '#fff'); g.fillStyle = k; g.fillRect(0, 0, w, h); }, 12, 1);
     const kit = new Kit(scene), panel = mat(0x5A6762, { map: slats }), post = mat(0x47534F), H = 1.8;
@@ -684,13 +701,13 @@ export function initScene(stage) {
 
   // ---------- andar pela maquete: W A S D ou setas, Q e E, Shift; arrastar olha em volta ----------
   // As letras valem com o foco em qualquer parte desta seção; as setas, só com a maquete em foco, para não travar a rolagem.
-  const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyQ: 'q', KeyE: 'e', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' };
+  const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyQ: 'q', KeyE: 'e', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd', Space: 'run' };
   const section = document.getElementById('modelo'), held = new Set(), canvas = renderer.domElement;
   const caps = [...section.querySelectorAll('kbd[data-k]')];
-  let fly = null, fast = false;
+  let fly = null, aim = false, soft = false;                                // aim: mouse travado; soft: o navegador recusou a trava
   const isDown = k => { for (const c of held) if (KEYS[c] === k) return 1; return 0; };
-  const light = () => caps.forEach(c => c.classList.toggle('on', c.dataset.k === 'shift' ? fast : !!isDown(c.dataset.k)));
-  const letGo = () => { held.clear(); fast = false; light(); };
+  const light = () => caps.forEach(c => c.classList.toggle('on', c.dataset.k === 'shift' ? aim : !!isDown(c.dataset.k)));
+  const letGo = () => { held.clear(); light(); };
   const SOLID = [...BLOCKS.map(b => [px(b.x0) - 1.6, px(b.x1) + 1.6, pz(b.y0) - 1.6, pz(b.y1) + 1.6, b.floor - 64 + 16]),
     [px(726) - 5, px(726) + 5, pz(521) - 6.2, pz(521) + 6.2, 6], [px(645) - 6, px(645) + 6, pz(1038) - 8.8, pz(1038) + 8.8, 6]];
   const inside = (x, y, z) => SOLID.some(([a, b, c, d, t]) => x > a && x < b && z > c && z < d && y < t);
@@ -704,14 +721,14 @@ export function initScene(stage) {
     fly = { yaw: Math.atan2(-fw.x, -fw.z), pitch: clamp(pitch, -1.5, .7), vel: new THREE.Vector3(), push: 0 }; controls.enabled = false;
   }
   function leaveFly() {
-    if (!fly) return;
+    setAim(false); if (!fly) return;
     fly = null; look = null; letGo(); controls.enabled = true; camera.near = 1.5; camera.updateProjectionMatrix();
   }
   function flyStep(dt) {
     const p = camera.position, h = p.y - G(p.x / K + OX, p.z / K + OZ), ease = 1 - Math.exp(-dt * 9), f = heading();
     const lift = f.y * sstep(h, 2.6, 9), flat = Math.sqrt(1 - lift * lift), go = isDown('w') - isDown('s') + fly.push, side = isDown('d') - isDown('a'), up = isDown('e') - isDown('q');
     const sx = -Math.sin(fly.yaw), sz = -Math.cos(fly.yaw);
-    want.set(sx * flat * go - sz * side, lift * go + up * .7, sz * flat * go + sx * side).multiplyScalar(clamp(h * .6, 4.5, 55) * (fast ? 2.2 : 1));
+    want.set(sx * flat * go - sz * side, lift * go + up * .7, sz * flat * go + sx * side).multiplyScalar(clamp(h * .6, 4.5, 55) * (isDown('run') ? 2.2 : 1));
     fly.vel.lerp(want, ease); fly.push *= Math.exp(-dt * 7);
     const { x: vx, y: vy, z: vz } = fly.vel, free = inside(p.x, p.y, p.z), R = (x, z) => Math.hypot(x - BX, z - BZ);
     const ok = (x, y, z) => (free || !inside(x, y, z)) && (R(x, z) < 200 || R(x, z) <= R(p.x, p.z));
@@ -719,17 +736,16 @@ export function initScene(stage) {
     p.y = clamp(p.y, G(p.x / K + OX, p.z / K + OZ) + 1.7, Math.max(240, p.y - Math.max(0, vy) * dt));
     if (fly.vel.lengthSq() > .05) camera.fov += (THREE.MathUtils.lerp(52, FOV, sstep(h, 6, 80)) - camera.fov) * (1 - Math.exp(-dt * 2.5));   // perto do chão a lente abre
     camera.near = clamp(h * .12, .3, 1.5); camera.updateProjectionMatrix();
-    if (go && !look && fly.pitch < -.12) fly.pitch += (-.12 - fly.pitch) * (1 - Math.exp(-dt * 1.6)) * (1 - sstep(h, 3, 16));   // ao chegar ao chão, o olhar sobe para o horizonte
+    if (go && !look && !aim && fly.pitch < -.12) fly.pitch += (-.12 - fly.pitch) * (1 - Math.exp(-dt * 1.6)) * (1 - sstep(h, 3, 16));   // ao chegar ao chão, o olhar sobe para o horizonte
     camera.rotation.set(fly.pitch, fly.yaw, 0, 'YXZ');
     controls.target.copy(p).addScaledVector(heading(), f.y < -.05 ? clamp(p.y / -f.y, 27, 400) : 40);
   }
   section.addEventListener('keydown', e => {
     if (!open || !visible || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Shift') { fast = true; light(); return; }
-    if (!KEYS[e.code] || (e.code.startsWith('Arrow') && document.activeElement !== canvas)) return;
-    e.preventDefault(); held.add(e.code); light(); startFly();
+    if (!KEYS[e.code] || (/^(Arrow|Space)/.test(e.code) && document.activeElement !== canvas)) return;
+    e.preventDefault(); held.add(e.code); light(); if (e.code !== 'Space') startFly();
   });
-  addEventListener('keyup', e => { if (e.key === 'Shift') fast = false; held.delete(e.code); light(); });
+  addEventListener('keyup', e => { held.delete(e.code); light(); });
   addEventListener('blur', letGo); section.addEventListener('focusout', e => { if (!section.contains(e.relatedTarget)) letGo(); });
   // Arrasto com o mouse: a câmera segue a mão, sem embalo. O ponteiro fica travado no lugar enquanto o botão está
   // pressionado; se o navegador recusar a trava, o arrasto vale na janela toda e continua girando na borda.
@@ -739,14 +755,15 @@ export function initScene(stage) {
   const isLocked = () => document.pointerLockElement === canvas;
   function turn(dx, dy) {
     if (fly) { fly.yaw -= dx * LOOK; fly.pitch = clamp(fly.pitch - dy * LOOK, -1.5, .7); }
-    else if (controls.enabled) { const k = 2 * Math.PI * controls.rotateSpeed / canvas.clientHeight; controls._rotateLeft(dx * k); controls._rotateUp(dy * k); }
+    else if (controls.enabled) { const k = 2 * Math.PI * controls.rotateSpeed / canvas.clientHeight * (aim ? .45 : 1); controls._rotateLeft(dx * k); controls._rotateUp(dy * k); }
   }
-  const edgeStep = dt => { if (edge && holding && grabbed && !isLocked()) turn(edge[0] * 420 * dt, edge[1] * 420 * dt); };
-  const release = () => { holding = false; look = edge = null; if (isLocked()) document.exitPointerLock(); };
+  const edgeStep = dt => { if (edge && (soft || (holding && grabbed)) && !isLocked()) turn(edge[0] * 420 * dt, edge[1] * 420 * dt); };
+  const release = () => { holding = false; look = edge = null; if (isLocked() && !aim) document.exitPointerLock(); };
   stage.addEventListener('pointerdown', e => {
     if (e.target !== canvas) return;
     if (e.pointerType === 'touch') leaveFly(); else canvas.focus({ preventScroll: true });
     if (e.pointerType !== 'mouse' || e.button !== 0 || intro) return;
+    if (aim) { grabbed = true; return; }                                   // travado, clicar não seleciona
     holding = true; look = [e.clientX, e.clientY]; setSpin(false);
   }, { capture: true });
   addEventListener('pointermove', e => {
@@ -764,7 +781,51 @@ export function initScene(stage) {
   });
   for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, release);
   document.addEventListener('selectstart', e => { if (holding) e.preventDefault(); });
-  document.addEventListener('pointerlockchange', () => { if (isLocked() && !holding) document.exitPointerLock(); });   // soltou antes de a trava chegar
+  document.addEventListener('pointerlockchange', () => { 
+    if (isLocked()) { if (aim) { soft = false; stage.classList.remove('soft'); } else if (!holding) document.exitPointerLock(); }   // soltou antes de a trava chegar
+    else { freed = performance.now(); if (aim && !soft) setAim(false); }                                                          // Esc ou troca de janela
+  });
+
+  // ---------- mouse travado, como o Shift Lock dos jogos: Shift (ou o botão) liga, Shift ou Esc solta ----------
+  const lockBtn = document.getElementById('lock'); let freed = -1e4, soloShift = false;
+  function askLock() {
+    const fail = () => {
+      if (!aim || isLocked()) return;
+      if (performance.now() - freed < 1600) { freed = -1e4; setTimeout(() => aim && askLock(), 1400); return; }   // logo depois do Esc o navegador pede um intervalo
+      soft = true; look = null; edge = null; stage.classList.add('soft');  // sem trava: o mouse gira sem segurar, e a margem da maquete continua girando
+    };
+    if (!canvas.requestPointerLock) return fail();
+    try { const p = canvas.requestPointerLock(); if (p?.catch) p.catch(fail); else setTimeout(fail, 500); } catch { fail(); }
+  }
+  function setAim(on) {
+    if (on === aim || (on && (!open || section.classList.contains('touch')))) return;
+    aim = on; soft = false; look = edge = null; holding = false;
+    stage.classList.toggle('aiming', on); stage.classList.remove('soft'); lockBtn.setAttribute('aria-pressed', String(on)); lockBtn.firstElementChild.textContent = on ? 'Soltar o mouse' : 'Travar o mouse';
+    if (on) { if (selected) select(null); endIntro(); tween = null; setSpin(false); mark(null); setHover(null); hint.classList.add('hide'); canvas.focus({ preventScroll: true }); askLock(); } else if (isLocked()) document.exitPointerLock();
+    light();
+  }
+  lockBtn.addEventListener('click', () => setAim(!aim));
+  addEventListener('keydown', e => {
+    soloShift = e.key === 'Shift' && (soloShift || !e.repeat);
+    if (e.key === 'Escape' && aim) { setAim(false); e.stopImmediatePropagation(); }
+    else if (aim && soft && !e.repeat) askLock();                          // o Shift sozinho não autoriza a trava no Chrome; a primeira tecla de andar, sim
+  }, { capture: true });
+  addEventListener('keyup', e => {                                         // só o Shift sozinho conta, para não atrapalhar Shift + Tab
+    if (e.key !== 'Shift' || !soloShift || !open || !visible) return; soloShift = false;
+    const r = stage.getBoundingClientRect(); if (aim || (r.top < innerHeight * .6 && r.bottom > innerHeight * .4)) setAim(!aim);
+  });
+  addEventListener('pointerdown', () => { soloShift = false; if (aim && soft) askLock(); }, { capture: true });
+  addEventListener('blur', () => setAim(false));
+  addEventListener('pointermove', e => {
+    if (!aim || e.pointerType !== 'mouse') return;
+    if (isLocked()) return turn(clamp(e.movementX, -200, 200), clamp(e.movementY, -200, 200));
+    if (!soft) return;
+    const r = stage.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height, push = t => t < .14 ? (t - .14) / .14 : t > .86 ? (t - .86) / .14 : 0;
+    if (u < 0 || u > 1 || v < 0 || v > 1) { look = edge = null; return; }
+    if (look) turn(e.clientX - look[0], e.clientY - look[1]); look = [e.clientX, e.clientY]; edge = [push(u), push(v) * .5];
+  });
+  document.addEventListener('pointerleave', () => { if (soft) look = edge = null; });
+  stage.addEventListener('wheel', e => { if (!aim) return; e.preventDefault(); e.stopPropagation(); if (fly) fly.push = clamp(fly.push - Math.sign(e.deltaY) * .8, -2, 2); }, { passive: false, capture: true });
 
   // ---------- loop: só desenha com a maquete aberta e na tela ----------
   let lastFit = 0;
