@@ -48,9 +48,12 @@ const leafTex = () => tex(256, 256, g => {                                  // u
     g.fillStyle = `rgb(${v},${v},${v - 10})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * .8, l, 0); g.quadraticCurveTo(0, l * .8, -l, 0); g.fill(); g.restore();
   }
 });
-const frondTex = () => tex(128, 64, g => {                                  // folha de palmeira: nervura e folíolos
-  g.strokeStyle = '#e8e8d8'; g.lineCap = 'round'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 32); g.lineTo(122, 32); g.stroke();
-  for (let i = 0; i < 17; i++) for (const s of [-1, 1]) { const x = 8 + i * 6.8, l = 29 * Math.sin(.5 + i / 17 * 2.4); g.strokeStyle = i % 2 ? '#fff' : '#dcdccc'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, 32); g.lineTo(Math.min(126, x + 12), 32 + s * l); g.stroke(); }
+const frondTex = () => tex(256, 128, g => {                                 // folha de palmeira: nervura e folíolos largos, que não somem de longe
+  for (let i = 0; i < 13; i++) for (const s of [-1, 1]) {
+    const x = 10 + i * 17, l = 60 * Math.sin(.55 + i / 13 * 2.2), tx = Math.min(252, x + 30), ty = 64 + s * l;
+    g.fillStyle = i % 2 ? '#fff' : '#dfe0cf'; g.beginPath(); g.moveTo(x - 7, 64); g.quadraticCurveTo(x + 2, 64 + s * l * .6, tx, ty); g.quadraticCurveTo(x + 21, 64 + s * l * .45, x + 9, 64); g.fill();
+  }
+  g.strokeStyle = '#eef0dc'; g.lineCap = 'round'; g.lineWidth = 8; g.beginPath(); g.moveTo(0, 64); g.lineTo(240, 64); g.stroke();
 });
 
 class Mesh3 {                                                              // junta triângulos com normal, uv e tom
@@ -120,10 +123,13 @@ function cover() {                                                         // fo
 function tuft() { const m = new Mesh3(), r = rng(4); for (let i = 0; i < 6; i++) { const a = i * 1.1, x = (r() - .5) * .3, z = (r() - .5) * .3, h = .16 + r() * .16; m.tri([[x - Math.cos(a) * .025, 0, z - Math.sin(a) * .025], [x + Math.cos(a) * .025, 0, z + Math.sin(a) * .025], [x + (r() - .5) * .16, h, z + (r() - .5) * .16]], [[0, 1, 0]], null, [.95, .95, 1.35]); } return m.build(); }
 
 export function plant({ scene, G, px, pz, K, small, beds, ochre }) {
-  const oneSide = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/, '')); }; return m; };   // o verso da folha recebe a mesma luz da frente
+  const oneSide = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/, ''))
+      .replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\ndiffuseColor.rgb /= max(sampledDiffuseColor.a, .05);\n#endif'); }; return m; };   // o verso da folha recebe a mesma luz da frente
   const std = extra => oneSide(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: true, side: THREE.DoubleSide, ...extra }));
   // o centro do cartão é opaco: o miolo da copa usa esse ponto da textura
-  const leafM = std({ map: leafTex(), alphaTest: .36 }), frondM = std({ map: frondTex(), alphaTest: .36 }), bladeM = std({ map: bladeTex(), alphaTest: .4 }), plainM = std({}), barkM = new THREE.MeshStandardMaterial({ color: 0x8A705A, roughness: 1 });
+  const soft = { alphaTest: .36 }, leafM = std({ map: leafTex(), ...soft }), frondM = std({ map: frondTex(), ...soft }), bladeM = std({ map: bladeTex(), ...soft }), plainM = std({}), barkM = new THREE.MeshStandardMaterial({ color: 0x8A705A, roughness: 1 });
+  // nos canteiros internos, vistos de perto, a borda da folha é suavizada; a mistura preserva a opacidade do fundo já desenhado
+  const near = m => { const c = std({ map: m.map, alphaTest: .36, alphaToCoverage: true }); Object.assign(c, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor }); return c; };
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), col = new THREE.Color(), r = rng(77), all = [];
   function many(geo, m, list, { cast = true, receive = true } = {}) {      // list: [x, y, z, sx, sy, giro, cor, variação]
     const o = new THREE.InstancedMesh(geo, m, list.length);
@@ -148,10 +154,12 @@ export function plant({ scene, G, px, pz, K, small, beds, ochre }) {
   many(palm(), frondM, [...PALMS.map(([x, y, s, lift = 0], i) => [px(x), G(x, y) + lift, pz(y), s * (.9 + r() * .2), s * (.9 + r() * .25), i * 1.9, i % 3 ? 0x9CCB62 : 0x86BC5C])]);
   many(broad(), bladeM, BROAD.map(([x, y, s, lift], i) => [px(x), G(x, y) + lift, pz(y), s, s, i * 2.1, i % 2 ? 0x6DB05C : 0x579F55]));
   // canteiros dentro dos prédios: ficam sob a laje, então só são desenhados com a câmera por perto
-  const of = k => beds.filter(b => b[5] === k), LOW = [0x9CC76B, 0x84B765, 0xB2CC74], MID = [0x67AE5B, 0x529A57, 0x7DB862], indoor = [
-    many(cover(), leafM, of(0).map(([x, y, z, s, a], i) => [x, y, z, s * .86, s * .95, a, LOW[i % 3]]), { cast: false }),
-    many(broad(9, 23), bladeM, of(1).map(([x, y, z, s, a], i) => [x, y, z, s * .78, s * .72, a, MID[i % 3]]), { cast: false }),
-    many(palm(), frondM, of(2).map(([x, y, z, s, a], i) => [x, y, z, s * .72, s * 1.5, a, i % 2 ? 0x8FC463 : 0x79B45A]), { cast: false })];
+  const of = k => beds.filter(b => b[5] === k), LOW = [0x9CC76B, 0x84B765, 0xB2CC74], MID = [0x67AE5B, 0x529A57, 0x7DB862], fit = (k, R) => Math.min(k, R), indoor = [               // fit: a planta não passa da parede nem da mureta
+    many(cover(), near(leafM), of(0).map(([x, y, z, s, a, , R], i) => [x, y, z, fit(s * .86, R / .5), s * .8, a, LOW[i % 3]]), { cast: false }),
+    many(broad(9, 23), near(bladeM), of(1).map(([x, y, z, s, a, , R], i) => [x, y, z, fit(s * .78, R / .95), s * .72, a, MID[i % 3]]), { cast: false }),
+    many(palm(), near(frondM), of(2).map(([x, y, z, s, a, , R], i) => [x, y, z, fit(s * .8, R / 1.16), s * 1.35, a, i % 2 ? 0x8FC463 : 0x79B45A]), { cast: false })];
+
+  for (const o of indoor) o.renderOrder = 1;
 
   // capim nos gramados: áreas [x0, y0, x1, y1, quantidade, inclinação da divisa]
   const blades = [], N = small ? .4 : 1;

@@ -3,9 +3,9 @@
 // Tudo é geometria gerada no código (sem arquivo de modelo), para o site continuar leve.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { plant } from './verde.js?v=46';
-import { parkCars } from './carros.js?v=46';
-import { createPeople } from './gente.js?v=46';
+import { plant } from './verde.js?v=49';
+import { parkCars } from './carros.js?v=49';
+import { createPeople } from './gente.js?v=49';
 
 // Posições em pixels da implantação técnica; 1 px = 0,0913 m. Origem no meio da base, norte para cima (-z).
 const K = .0913, OX = 820, OZ = 780;
@@ -283,7 +283,19 @@ export function initScene(stage) {
     };
 
     let mx = 0;
-    const edges = [0];
+    const edges = [0]; b.mods.forEach((w, k) => edges.push(edges[k] + w));
+    // canteiros da circulação térrea, com as curvas das plantas baixas: ondas, voltas de esquina e meias-luas das lojas
+    const lim = x => { const k = clamp(edges.findIndex(e => x < e) - 1, 0, b.mods.length - 1); return HD - (b.out[x <= 0 ? 0 : k] ? 0 : STEP) - DEP; };
+    const at = ([cx, cz, r], t) => [cx + r * Math.sin(t), cz - r * Math.cos(t)], free = ([x, z]) => z < lim(x) - .01;
+    const arm = (c, dir, end = Math.PI * .9) => { const p = []; for (let t = 0; t <= end; t += .13) { const q = at(c, dir * t); if (!free(q)) { let lo = t - .13, hi = t; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (free(at(c, dir * m))) lo = m; else hi = m; } p.push(at(c, dir * lo)); break; } p.push(q); } return p; };   // termina encostado na parede
+    const round = c => [...arm(c, -1).reverse(), ...arm(c, 1).slice(1)];
+    const wave = (a, v, d) => { const ang = (o, p) => Math.atan2(p[0] - o[0], o[1] - p[1]), p = arm(a, -1).reverse(), t1 = ang(a, v), t2 = ang(v, a), t3 = ang(v, d) - Math.PI * 2, t4 = ang(d, v); for (let k = 1; k <= 10; k++) p.push(at(a, t1 * k / 10)); for (let k = 1; k <= 18; k++) p.push(at(v, t2 + (t3 - t2) * k / 18)); for (let k = 1; k <= 10; k++) p.push(at(d, t4 * (1 - k / 10))); return [...p, ...arm(d, 1).slice(1)]; };
+    const PLAN = { 'Tucunaré': [[wave([7.62, 4.65, 2.53], [13.08, 1.39, 3.82], [18.53, 4.65, 2.53]), round([25.52, 5.23, 2.48]), round([31.26, 6.5, 1.12])]],
+      'Açaí': [[wave([16.17, 4.62, 2.55], [21.6, 1.33, 3.82], [27, 4.62, 2.55]), round([9.11, 5.18, 2.46]), round([35.08, 5.27, 1.99]), round([3.42, 6.5, 1.1]), round([39.9, 6.5, 1.1])]],
+      'Cupuaçu': [[round([8.39, 5.41, 2.05]), round([34.2, 5.22, 2.49]), round([3.42, 6.5, 1.1]), round([39.9, 6.5, 1.1])], [round([16.35, 5.47, 2.39]), round([27.04, 5.47, 2.39])]] }[b.name.slice(6)];
+    const BEDS = s => [...PLAN[0], ...(s > 0 && PLAN[1] || [])];
+    // vãos livres entre os canteiros num trecho [x0, x1] da parede: é ali que a planta põe as portas
+    const freeGap = (s, x0, x1) => { let g = [[x0, x1]]; for (const f of BEDS(s)) { const a = f[0][0], c = f[f.length - 1][0]; g = g.flatMap(([u, v]) => a >= v || c <= u ? [[u, v]] : [[u, a], [c, v]].filter(([m, n]) => n - m > .2)); } return g.sort((p, q) => q[1] - q[0] - p[1] + p[0])[0] || [x0, x0]; };
     b.mods.forEach((w, k) => {
       for (const s of [-1, 1]) {
         const use = (s < 0 ? b.north : b.south)[k], out = HD - (b.out[k] ? 0 : STEP), inn = out - DEP, back = out - BAL, x = X(mx), open = use === 'open';
@@ -310,10 +322,15 @@ export function initScene(stage) {
           }
           // lado de dentro: portas e janelas voltadas para a circulação; lojas com porta de vidro
           const zi = s * (inn - .03);
-          if (i || use === 'apt') {
-            kit.box(frameM, .95, 2.12, .06, x + w * .3, y + 1.06, zi); kit.box(leafD, .78, 2, .05, x + w * .3, y + 1.02, zi - s * .03);
-            glazed(1.2, 1.05, x + w * .12, y + 1.55, zi, -s); glazed(1.3, 1.05, x + w * .77, y + 1.55, zi, -s);
-          } else if (use === 'loja') for (const c of [2.2, w - 2.2]) { glazed(1.7, 2.1, x + c + .7, 1.05, zi, -s); glazed(1.2, 1.05, x + c - 1, 1.55, zi, -s); }
+          const door = c => { kit.box(frameM, .95, 2.12, .06, x + c, y + 1.06, zi); kit.box(leafD, .78, 2, .05, x + c, y + 1.02, zi - s * .03); };
+          if (i) { door(w * .3); glazed(1.2, 1.05, x + w * .12, y + 1.55, zi, -s); glazed(1.3, 1.05, x + w * .77, y + 1.55, zi, -s); }
+          else if (use === 'apt') {
+            const [u, v] = freeGap(s, mx + .2, mx + w - .2), c = clamp(4.45, u - mx + .6, v - mx - .6), has = v - u > 1.25; if (has) door(c);   // sem vão livre, a planta só tem janelas
+            for (const [q, l] of [[w * .12, 1.2], [w * .77, 1.3]]) if (!has || Math.abs(q - c) > l / 2 + .55) glazed(l, 1.05, x + q, 1.55, zi, -s);
+          } else if (use === 'loja') for (const [h0, h1] of [[.2, w / 2 - .08], [w / 2 + .08, w - .2]]) {
+            const [u, v] = freeGap(s, mx + h0, mx + h1).map(q => q - mx), dw = Math.min(1.5, v - u - .3), left = u - h0 > h1 - v, [m, n] = left ? [h0, u] : [v, h1];
+            glazed(dw, 2.1, x + (u + v) / 2, 1.05, zi, -s); if (n - m > .8) glazed(Math.min(1.1, n - m - .2), 1.05, x + (m + n) / 2, 1.55, zi, -s);
+          }
           else if (use === 'wc') for (const c of [2, w - 2]) glazed(1.1, .8, x + c, 1.7, zi, -s);
         }
         function balcony(a, c, y) {
@@ -322,7 +339,7 @@ export function initScene(stage) {
           for (const h of [.12, .38, .64, .9, 1.08]) kit.box(railD, c - a, h > 1 ? .08 : .045, .06, (x0 + x1) / 2, y + h, z);
         }
       }
-      mx += w; edges.push(mx);
+      mx += w;
     });
 
     // lajes dos andares: passarela central de 4 m, vãos abertos com passagens e o recorte das escadas
@@ -402,18 +419,9 @@ export function initScene(stage) {
     }
     for (const p of ring) if (p.seg) kit.railGaps(railW, ...p.seg, gaps);
 
-    // canteiros da circulação térrea, com as curvas das plantas baixas: ondas, voltas de esquina e meias-luas das lojas
-    const lim = x => { const k = clamp(edges.findIndex(e => x < e) - 1, 0, b.mods.length - 1); return HD - (b.out[x <= 0 ? 0 : k] ? 0 : STEP) - DEP; };
-    const at = ([cx, cz, r], t) => [cx + r * Math.sin(t), cz - r * Math.cos(t)], free = ([x, z]) => z < lim(x) - .01;
-    const arm = (c, dir, end = Math.PI * .9) => { const p = []; for (let t = 0; t <= end; t += .13) { const q = at(c, dir * t); if (!free(q)) { let lo = t - .13, hi = t; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (free(at(c, dir * m))) lo = m; else hi = m; } p.push(at(c, dir * lo)); break; } p.push(q); } return p; };   // termina encostado na parede
-    const round = c => [...arm(c, -1).reverse(), ...arm(c, 1).slice(1)];
-    const wave = (a, v, d) => { const ang = (o, p) => Math.atan2(p[0] - o[0], o[1] - p[1]), p = arm(a, -1).reverse(), t1 = ang(a, v), t2 = ang(v, a), t3 = ang(v, d) - Math.PI * 2, t4 = ang(d, v); for (let k = 1; k <= 10; k++) p.push(at(a, t1 * k / 10)); for (let k = 1; k <= 18; k++) p.push(at(v, t2 + (t3 - t2) * k / 18)); for (let k = 1; k <= 10; k++) p.push(at(d, t4 * (1 - k / 10))); return [...p, ...arm(d, 1).slice(1)]; };
-    const PLAN = { 'Tucunaré': [[wave([7.62, 4.65, 2.53], [13.08, 1.39, 3.82], [18.53, 4.65, 2.53]), round([25.52, 5.23, 2.48]), round([31.26, 6.5, 1.12])]],
-      'Açaí': [[wave([16.17, 4.62, 2.55], [21.6, 1.33, 3.82], [27, 4.62, 2.55]), round([9.11, 5.18, 2.46]), round([35.08, 5.27, 1.99]), round([3.42, 6.5, 1.1]), round([39.9, 6.5, 1.1])]],
-      'Cupuaçu': [[round([8.39, 5.41, 2.05]), round([34.2, 5.22, 2.49]), round([3.42, 6.5, 1.1]), round([39.9, 6.5, 1.1])], [round([16.35, 5.47, 2.39]), round([27.04, 5.47, 2.39])]] }[b.name.slice(6)];
     const curb = mat(0xD8CFC1), earth = mat(0x5F4632), V2 = p => new THREE.Vector2(...p);
     const flat = (pts, s, top, h, m) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => V2([X(x), s * z]))), { depth: h, bevelEnabled: false }); g.rotateX(Math.PI / 2); add(g, m, 0, top, 0, inner).castShadow = false; };
-    for (const s of [-1, 1]) for (const front of [...PLAN[0], ...(s > 0 && PLAN[1] || [])]) {
+    for (const s of [-1, 1]) for (const front of BEDS(s)) {
       const a = front[0], z = front[front.length - 1], back = [[z[0], lim(z[0])], ...edges.filter(e => e > a[0] && e < z[0]).reverse().flatMap(e => [[e, lim(e + .01)], [e, lim(e - .01)]]), [a[0], lim(a[0])]], area = [...front, ...back];
       const ins = front.map((p, k) => { const u = front[Math.max(k - 1, 0)], v = front[Math.min(k + 1, front.length - 1)], dx = v[0] - u[0], dz = v[1] - u[1], l = Math.hypot(dx, dz) || 1; return [p[0] - dz / l * .16, p[1] + dx / l * .16]; });
       flat([...ins, ...back], s, .32, .32, earth); flat([...front, ...[...ins].reverse()], s, .46, .46, curb);
@@ -421,9 +429,9 @@ export function initScene(stage) {
       const xs = area.map(p => p[0]), zs = area.map(p => p[1]); let row = 0;
       for (let y = Math.min(...zs) + .3; y < Math.max(...zs); y += .46, row++) for (let x = Math.min(...xs) + (row % 2 ? .55 : .25); x < Math.max(...xs); x += .58) {
         const qx = x + (rnd() - .5) * .26, qz = y + (rnd() - .5) * .22; if (!has(qx, qz)) continue;
-        const df = Math.min(...front.map(p => Math.hypot(p[0] - qx, p[1] - qz))), dw = lim(qx) - qz; if (df < .36 || dw < .1) continue;
-        const kind = df < .7 ? 0 : dw < .95 && rnd() < .55 ? 2 : rnd() < .72 ? 1 : 0;       // borda baixa, folhas largas no meio, as altas junto da parede
-        beds.push([group.position.x + X(qx), inner.position.y + .31, group.position.z + s * qz, .85 + rnd() * .4, rnd() * 6.283, kind]);
+        const df = Math.min(...front.map(p => Math.hypot(p[0] - qx, p[1] - qz))), dw = Math.min(...back.slice(1).map((p, k) => { const o = back[k], ux = p[0] - o[0], uz = p[1] - o[1], t = clamp(((qx - o[0]) * ux + (qz - o[1]) * uz) / (ux * ux + uz * uz || 1), 0, 1); return Math.hypot(o[0] + ux * t - qx, o[1] + uz * t - qz); })); if (df < .36 || dw < .22) continue;
+        const kind = df < .7 || dw < .42 ? 0 : dw < 1.15 && rnd() < .55 ? 2 : rnd() < .74 ? 1 : 0;       // borda baixa, folhas largas no meio, as altas junto da parede
+        beds.push([group.position.x + X(qx), inner.position.y + (kind ? .31 : .42), group.position.z + s * qz, .85 + rnd() * .4, rnd() * 6.283, kind, Math.min(dw - .03, kind ? df + .1 : df - .02)]);
       }
     }
     kit.flush([panel]);
@@ -596,6 +604,7 @@ export function initScene(stage) {
     }
   }
   function setHover(name) {
+    if (fly) name = null;                                                  // andando, o contorno de destaque riscaria o chão e as paredes
     if (name === hovered) return;
     hovered = name; renderer.domElement.classList.toggle('hovering', !!name); applyState();
   }
@@ -714,7 +723,7 @@ export function initScene(stage) {
   const fw = new THREE.Vector3(), want = new THREE.Vector3();
   const heading = () => fw.set(-Math.sin(fly.yaw) * Math.cos(fly.pitch), Math.sin(fly.pitch), -Math.cos(fly.yaw) * Math.cos(fly.pitch));
   function startFly() {
-    if (fly) return;
+    if (fly) return; setHover(null);
     endIntro(); tween = null; setSpin(false); mark(null); hint.classList.add('hide');
     camera.updateMatrixWorld(); camera.getWorldDirection(fw); const pitch = Math.asin(clamp(fw.y, -1, 1));
     if (fw.y < -.99) fw.setFromMatrixColumn(camera.matrixWorld, 1);         // olhando de cima: "frente" é o alto da tela

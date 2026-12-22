@@ -148,7 +148,7 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .spill{position:absolute;left:-46%;top:38%;width:92%;height:auto;opacity:.5;filter:blur(13px) saturate(1.5);transform:skewY(14deg) scaleY(1.25);mix-blend-mode:multiply}
 
 /* Gradil de ferro: guarda-corpo entre a sala e o jardim */
-.railing{position:relative;z-index:2;height:84px;margin-top:-80px;background:url(img/nv/gradil.svg) 50% 0/210px 84px repeat-x;filter:drop-shadow(0 5px 4px #1f3a3e55)}
+.railing{position:relative;z-index:2;height:84px;margin-top:-80px;background:url(img/nv/gradil.svg?v=2) 50% 0/210px 84px repeat-x;filter:drop-shadow(0 5px 4px #1f3a3e55)}
 .wall{padding-bottom:84px}
 
 /* Sobre: sombra de jardim com o sol passando pelas folhas */
@@ -309,5 +309,5 @@ kbd.wide{padding:0 12px}kbd.on{background:var(--mint);transform:translateY(2px);
 .lock-tip{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:3;margin:0;padding:6px 14px;border-radius:999px;background:#2B1B11;color:var(--pearl);font-size:.85rem;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
 .model-stage.aiming .lock-tip,.model-stage.loose .lock-tip{opacity:1}
 .model-stage.aiming canvas{cursor:none}
-.aim-dot{display:none;position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--pearl);box-shadow:0 0 0 1.5px #2B1B11;z-index:3;pointer-events:none}
+.aim-dot{display:none;position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--pearl);box-shadow:0 0 0 1px #2B1B11b3;z-index:3;pointer-events:none}
 .model-stage.aiming .aim-dot{display:block}
